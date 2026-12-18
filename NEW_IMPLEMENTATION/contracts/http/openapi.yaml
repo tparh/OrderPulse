@@ -1,0 +1,153 @@
+openapi: 3.1.0
+info:
+  title: STRATUM Order Management Gateway & Payments HTTP Contracts
+  version: 1.0.0
+  description: Frozen HTTP contract derived from Phase 0 static audit (S3) and runtime baseline (R6).
+servers:
+  - url: http://localhost:8080
+    description: Gateway HTTP Edge
+paths:
+  /api/users/register:
+    post:
+      summary: Direct user registration
+      responses:
+        "200":
+          description: AuthResponse
+  /api/users/register/send-otp:
+    post:
+      summary: Send registration OTP
+      responses:
+        "200":
+          description: OTP sent
+  /api/users/register/verify-otp:
+    post:
+      summary: Verify registration OTP and create account
+      responses:
+        "201":
+          description: Verified and created
+  /api/users/register/resend-otp:
+    post:
+      summary: Resend registration OTP
+      responses:
+        "200":
+          description: OTP resent
+  /api/users/login:
+    post:
+      summary: Login with email and password
+      responses:
+        "200":
+          description: AuthResponse
+  /api/users/refresh:
+    post:
+      summary: Refresh access token
+      responses:
+        "200":
+          description: AuthResponse
+  /api/auth/google/login:
+    get:
+      summary: Google OAuth2 login or Dev Sandbox (D1 gated)
+      responses:
+        "307":
+          description: Redirect to Google
+        "200":
+          description: Dev Sandbox HTML (when enabled in dev)
+  /api/auth/google/callback:
+    get:
+      summary: Google OAuth2 callback
+      responses:
+        "307":
+          description: Redirect to frontend /auth/callback
+  /api/inventory:
+    get:
+      summary: List stock items
+      responses:
+        "200":
+          description: Array of StockItem
+  /api/cart:
+    get:
+      summary: Get current user's cart
+      responses:
+        "200":
+          description: Cart
+    delete:
+      summary: Clear current user's cart
+      responses:
+        "200":
+          description: Empty Cart
+  /api/cart/items:
+    post:
+      summary: Add item to cart
+      responses:
+        "200":
+          description: Updated Cart
+  /api/cart/items/{productID}:
+    delete:
+      summary: Remove item from cart
+      responses:
+        "200":
+          description: Updated Cart
+  /api/customers/{customerID}/orders:
+    post:
+      summary: Create order
+      responses:
+        "200":
+          description: Order + RedirectToURL
+    get:
+      summary: List customer orders
+      responses:
+        "200":
+          description: Array of Order
+  /api/customers/{customerID}/orders/{orderID}:
+    get:
+      summary: Get order details
+      responses:
+        "200":
+          description: Order
+  /api/customers/{customerID}/orders/{orderID}/status:
+    get:
+      summary: Get order status
+      responses:
+        "200":
+          description: Status object
+  /api/customers/{customerID}/orders/{orderID}/verify-payment:
+    post:
+      summary: Verify payment via payments service
+      responses:
+        "200":
+          description: Verification result
+  /api/customers/{customerID}/orders/{orderID}/cancel:
+    post:
+      summary: Cancel order and initiate Saga rollback
+      responses:
+        "200":
+          description: Cancellation Saga initiated
+  /api/admin/inventory:
+    post:
+      summary: Create/upsert stock item (admin)
+      responses:
+        "201":
+          description: Created Item
+  /api/admin/inventory/{id}:
+    put:
+      summary: Update stock item (admin)
+      responses:
+        "200":
+          description: Updated Item
+  /api/admin/orders:
+    get:
+      summary: List all orders (admin)
+      responses:
+        "200":
+          description: Array of Order
+  /api/admin/orders/{orderID}/cancel:
+    post:
+      summary: Admin cancel order
+      responses:
+        "200":
+          description: Admin cancellation Saga initiated
+  /api/admin/analytics:
+    get:
+      summary: Order volume & status breakdown (admin)
+      responses:
+        "200":
+          description: Analytics summary

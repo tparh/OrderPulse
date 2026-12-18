@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+option go_package = "github.com/jaydeepjr28/commons/api";
+
+package api;
+
+// Order represents a customer's order containing multiple items and its current status.
+message Order {
+  string ID = 1;
+  string customerID = 2;
+  string Status = 3;
+  repeated Item Items = 4;
+  string PaymentLink = 5;
+}
+
+// OrderService handles the core lifecycle of customer orders.
+service OrderService {
+  // CreateOrder submits a new order, validates stock, and publishes an OrderCreatedEvent.
+  rpc CreateOrder(CreateOrderRequest) returns (Order);
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc GetCustomerOrders(GetCustomerOrdersRequest) returns (GetCustomerOrdersResponse);
+  rpc UpdateOrder(Order) returns (Order);
+}
+
+message GetOrderRequest {
+  string OrderID = 1;
+  string CustomerID = 2;
+}
+
+message GetCustomerOrdersRequest {
+  string CustomerID = 1;
+}
+
+message GetCustomerOrdersResponse {
+  repeated Order Orders = 1;
+}
+
+message Item {
+  string ID = 1;
+  string Name = 2;
+  int32 Quantity = 3;
+  string PriceID = 4;
+  int64 Price = 5;
+}
+
+message ItemsWithQuantity {
+  string ID = 1;
+  int32 Quantity = 2;
+}
+
+message CreateOrderRequest {
+  string customerID = 1;
+  repeated ItemsWithQuantity Items = 2;
+}
+
+// StockService manages the product inventory across the platform.
+service StockService {
+  // CheckIfItemIsInStock verifies if the requested quantities are available and returns the full Item details.
+  rpc CheckIfItemIsInStock(CheckIfItemIsInStockRequest) returns (CheckIfItemIsInStockResponse);
+  rpc GetItems(GetItemsRequest) returns (GetItemsResponse);
+  rpc CreateItem(CreateItemRequest) returns (Item);
+  rpc UpdateItem(UpdateItemRequest) returns (Item);
+}
+
+message CreateItemRequest {
+  Item Item = 1;
+}
+
+message UpdateItemRequest {
+  Item Item = 1;
+}
+
+
+message CheckIfItemIsInStockRequest {
+  repeated ItemsWithQuantity Items = 1;
+}
+
+message CheckIfItemIsInStockResponse {
+  bool InStock = 1;
+  repeated Item Items = 2;
+}
+
+message GetItemsRequest {
+  repeated string ItemIDs = 1;
+}
+
+message GetItemsResponse {
+  repeated Item Items = 1;
+}
+
+// User Service
+
+// UserService handles customer registration, authentication, and profile retrieval.
+service UserService {
+  // Register creates a new customer account and returns a JWT token.
+  rpc Register(RegisterRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (AuthResponse);
+  rpc GetUser(GetUserRequest) returns (User);
+}
+
+message RegisterRequest {
+  string Email = 1;
+  string Password = 2;
+  string Name = 3;
+}
+
+message LoginRequest {
+  string Email = 1;
+  string Password = 2;
+}
+
+message AuthResponse {
+  string AccessToken = 1;
+  string RefreshToken = 2;
+  string CustomerID = 3;
+}
+
+message GetUserRequest {
+  string CustomerID = 1;
+}
+
+message User {
+  string ID = 1;
+  string Email = 2;
+  string Name = 3;
+}
+
+// Cart Service
+
+// CartService manages temporary shopping cart states for customers using Redis.
+service CartService {
+  // AddItem adds a product to the customer's cart or increments its quantity.
+  rpc AddItem(AddItemRequest) returns (Cart);
+  rpc RemoveItem(RemoveItemRequest) returns (Cart);
+  rpc GetCart(GetCartRequest) returns (Cart);
+  rpc ClearCart(ClearCartRequest) returns (Cart);
+}
+
+message CartItem {
+  string ProductID = 1;
+  int32 Quantity = 2;
+}
+
+message Cart {
+  string CustomerID = 1;
+  repeated CartItem Items = 2;
+}
+
+message AddItemRequest {
+  string CustomerID = 1;
+  CartItem Item = 2;
+}
+
+message RemoveItemRequest {
+  string CustomerID = 1;
+  string ProductID = 2;
+}
+
+message GetCartRequest {
+  string CustomerID = 1;
+}
+
+message ClearCartRequest {
+  string CustomerID = 1;
+}
