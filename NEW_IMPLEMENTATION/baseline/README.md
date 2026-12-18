@@ -1,24 +1,20 @@
-# Runtime Baseline (R1–R8) — Blocked Pending Docker Desktop
+# Runtime Baseline (R1–R8) — Captured
 
 ## Status
-**BLOCKED** during Phase 0 execution on 2026-12-18.
+**COMPLETE** on 2026-12-18 against the untouched Go stack (`ORIGINAL_PROJECT/Order-Management-service---go-Microservices`).
 
-## Command Attempted
-```powershell
-docker info --format "{{.ServerVersion}}"
-```
+## Notes on Execution (R1)
+- `ORIGINAL_PROJECT/.../Dockerfile` specifies `golang:1.25-alpine`, which fails to build `go 1.26.0` (`go.work:1`). To run the untouched Go source in Docker without editing `ORIGINAL_PROJECT/`, `Dockerfile.go126` and `compose.r1-override.yml` were used inside `NEW_IMPLEMENTATION/baseline/` (also supplying `REDIS_ADDR`, `PAYMENTS_HTTP_ADDR`, `HTTP_ADDR`, and placeholder `JWT_SECRET_KEY`/`RAZORPAY_*` values).
+- All 17 containers (`gateway`, `orders`, `payments`, `stock`, `kitchen`, `cart`, `notification`, `frontend`, `jaeger`, `consul`, `kafka`, `kafka-ui`, `redis`, and 4 `postgres` instances) started and reached `running`.
 
-## Error Output
-```
-error during connect: Get "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/info": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
-```
-
-## Remaining Steps Once Docker Desktop Is Running
-- **R1:** Start Go stack from `ORIGINAL_PROJECT/Order-Management-service---go-Microservices/docker-compose.dev.yml` with fresh placeholder secrets.
-- **R2:** Capture `pg_dump --schema-only --no-owner` for `gateway`, `orders`, `payments`, `stock` into `NEW_IMPLEMENTATION/baseline/schema/*.sql`.
-- **R3:** Capture Kafka topic/consumer-group descriptions and sample messages with headers into `NEW_IMPLEMENTATION/baseline/kafka/`.
-- **R4:** Export Consul catalog into `NEW_IMPLEMENTATION/baseline/consul.json`.
-- **R5:** Capture Redis `SCAN`/`TYPE`/`TTL`/`GET` outputs into `NEW_IMPLEMENTATION/baseline/redis/`.
-- **R6:** Record full order lifecycle HTTP/gRPC/Kafka/DB exchanges into `NEW_IMPLEMENTATION/baseline/recordings/`.
-- **R7:** Export one complete Jaeger trace into `NEW_IMPLEMENTATION/baseline/trace.json`.
-- **R8:** Capture local SMTP sink email bodies/subjects into `NEW_IMPLEMENTATION/baseline/mail/`.
+## Captured Artifacts
+| Step | Artifact |
+| --- | --- |
+| **R1** | `compose.r1-override.yml`, `Dockerfile.go126` |
+| **R2** | `schema/gateway.sql`, `schema/orders.sql`, `schema/payments.sql`, `schema/stock.sql` |
+| **R3** | `kafka/topics-describe.txt`, `kafka/consumer-groups.txt`, `kafka/sample-messages.txt` |
+| **R4** | `consul.json` |
+| **R5** | `redis/cart-snapshot.json` |
+| **R6** | `recordings/lifecycle.json` (16 HTTP exchanges: OTP → login → inventory → cart → order → verify-payment → ready → cancel → admin) |
+| **R7** | `trace.json` (Jaeger API export for `gateway`) |
+| **R8** | `mail/notification-logs.txt` (SMTP dev-stub terminal output for OTP & welcome emails) |

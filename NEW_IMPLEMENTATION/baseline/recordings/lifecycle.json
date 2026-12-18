@@ -1,0 +1,333 @@
+[
+  {
+    "name": "send-otp",
+    "method": "POST",
+    "path": "/api/users/register/send-otp",
+    "status": 200,
+    "request": {
+      "name": "Baseline User",
+      "email": "baseline_1797590619715@stratum.local",
+      "password": "Password123!"
+    },
+    "response": {
+      "cooldownSeconds": 60,
+      "email": "baseline_1797590619715@stratum.local",
+      "expiresInSeconds": 300,
+      "message": "Verification code sent to your email"
+    }
+  },
+  {
+    "name": "verify-otp",
+    "method": "POST",
+    "path": "/api/users/register/verify-otp",
+    "status": 201,
+    "request": {
+      "email": "baseline_1797590619715@stratum.local",
+      "otp": "167298"
+    },
+    "response": {
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImJhc2VsaW5lXzE3OTc1OTA2MTk3MTVAc3RyYXR1bS5sb2NhbCIsInJvbGUiOiJjdXN0b21lciIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJleHAiOjE3OTc1OTEyMjAsIm5iZiI6MTc5NzU5MDYyMCwiaWF0IjoxNzk3NTkwNjIwfQ.6WWBzDnxgxFkd9BnTAsMtuu1lKYo_8xcXxTEf4HnL0s",
+      "customerID": "baseline_1797590619715@stratum.local",
+      "message": "Email verified and account created successfully!",
+      "name": "Baseline User",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImJhc2VsaW5lXzE3OTc1OTA2MTk3MTVAc3RyYXR1bS5sb2NhbCIsInJvbGUiOiJjdXN0b21lciIsInRva2VuX3R5cGUiOiJyZWZyZXNoIiwiZXhwIjoxNzk4NDU0NjIwLCJuYmYiOjE3OTc1OTA2MjAsImlhdCI6MTc5NzU5MDYyMH0.t9BHGRzWgCPgCM5rnmTui2781iyWoecHDizm_36cy0Y",
+      "role": "customer"
+    }
+  },
+  {
+    "name": "login",
+    "method": "POST",
+    "path": "/api/users/login",
+    "status": 200,
+    "request": {
+      "Email": "baseline_1797590619715@stratum.local",
+      "Password": "Password123!"
+    },
+    "response": {
+      "AccessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImJhc2VsaW5lXzE3OTc1OTA2MTk3MTVAc3RyYXR1bS5sb2NhbCIsInJvbGUiOiJjdXN0b21lciIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJleHAiOjE3OTc1OTEyMjAsIm5iZiI6MTc5NzU5MDYyMCwiaWF0IjoxNzk3NTkwNjIwfQ.6WWBzDnxgxFkd9BnTAsMtuu1lKYo_8xcXxTEf4HnL0s",
+      "RefreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImJhc2VsaW5lXzE3OTc1OTA2MTk3MTVAc3RyYXR1bS5sb2NhbCIsInJvbGUiOiJjdXN0b21lciIsInRva2VuX3R5cGUiOiJyZWZyZXNoIiwiZXhwIjoxNzk4NDU0NjIwLCJuYmYiOjE3OTc1OTA2MjAsImlhdCI6MTc5NzU5MDYyMH0.t9BHGRzWgCPgCM5rnmTui2781iyWoecHDizm_36cy0Y",
+      "CustomerID": "baseline_1797590619715@stratum.local"
+    }
+  },
+  {
+    "name": "get-inventory",
+    "method": "GET",
+    "path": "/api/inventory",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "ID": "1",
+        "Name": "Cheese Burger",
+        "Quantity": 20,
+        "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+      },
+      {
+        "ID": "2",
+        "Name": "Potato Chips",
+        "Quantity": 10,
+        "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK"
+      }
+    ]
+  },
+  {
+    "name": "cart-add",
+    "method": "POST",
+    "path": "/api/cart/items",
+    "status": 200,
+    "request": {
+      "ProductID": "1",
+      "Quantity": 2
+    },
+    "response": {
+      "CustomerID": "baseline_1797590619715@stratum.local",
+      "Items": [
+        {
+          "ProductID": "1",
+          "Quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "cart-get",
+    "method": "GET",
+    "path": "/api/cart",
+    "status": 200,
+    "request": null,
+    "response": {
+      "CustomerID": "baseline_1797590619715@stratum.local",
+      "Items": [
+        {
+          "ProductID": "1",
+          "Quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "create-order-1",
+    "method": "POST",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders",
+    "status": 200,
+    "request": [
+      {
+        "ID": "1",
+        "Quantity": 1
+      }
+    ],
+    "response": {
+      "order": {
+        "ID": "2",
+        "customerID": "baseline_1797590619715@stratum.local",
+        "Status": "pending",
+        "Items": [
+          {
+            "ID": "1",
+            "Name": "Cheese Burger",
+            "Quantity": 1,
+            "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+          }
+        ]
+      },
+      "redirectToURL": "http://localhost:8080/success.html?customerID=baseline_1797590619715@stratum.local&orderID=2"
+    }
+  },
+  {
+    "name": "get-order-1-with-link",
+    "method": "GET",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders/2",
+    "status": 200,
+    "request": null,
+    "response": {
+      "ID": "2",
+      "customerID": "baseline_1797590619715@stratum.local",
+      "Status": "waiting_payment",
+      "Items": [
+        {
+          "ID": "1",
+          "Name": "Cheese Burger",
+          "Quantity": 1,
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+        }
+      ],
+      "PaymentLink": "/success.html?orderID=2&customerID=baseline_1797590619715@stratum.local"
+    }
+  },
+  {
+    "name": "verify-payment-1",
+    "method": "POST",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders/2/verify-payment",
+    "status": 200,
+    "request": {},
+    "response": {
+      "status": "paid",
+      "verified": true
+    }
+  },
+  {
+    "name": "get-order-1-ready",
+    "method": "GET",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders/2",
+    "status": 200,
+    "request": null,
+    "response": {
+      "ID": "2",
+      "customerID": "baseline_1797590619715@stratum.local",
+      "Status": "ready",
+      "Items": [
+        {
+          "ID": "1",
+          "Name": "Cheese Burger",
+          "Quantity": 1,
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+        }
+      ],
+      "PaymentLink": "/success.html?orderID=2&customerID=baseline_1797590619715@stratum.local"
+    }
+  },
+  {
+    "name": "create-order-2",
+    "method": "POST",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders",
+    "status": 200,
+    "request": [
+      {
+        "ID": "2",
+        "Quantity": 1
+      }
+    ],
+    "response": {
+      "order": {
+        "ID": "3",
+        "customerID": "baseline_1797590619715@stratum.local",
+        "Status": "pending",
+        "Items": [
+          {
+            "ID": "2",
+            "Name": "Potato Chips",
+            "Quantity": 1,
+            "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK"
+          }
+        ]
+      },
+      "redirectToURL": "http://localhost:8080/success.html?customerID=baseline_1797590619715@stratum.local&orderID=3"
+    }
+  },
+  {
+    "name": "cancel-order-2",
+    "method": "POST",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders/3/cancel",
+    "status": 200,
+    "request": {},
+    "response": {
+      "message": "Cancellation Saga initiated successfully",
+      "orderID": "3",
+      "status": "cancelled"
+    }
+  },
+  {
+    "name": "get-order-2-cancelled",
+    "method": "GET",
+    "path": "/api/customers/baseline_1797590619715%40stratum.local/orders/3",
+    "status": 200,
+    "request": null,
+    "response": {
+      "ID": "3",
+      "customerID": "baseline_1797590619715@stratum.local",
+      "Status": "refunded",
+      "Items": [
+        {
+          "ID": "2",
+          "Name": "Potato Chips",
+          "Quantity": 1,
+          "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK"
+        }
+      ],
+      "PaymentLink": "/success.html?orderID=3&customerID=baseline_1797590619715@stratum.local"
+    }
+  },
+  {
+    "name": "admin-register",
+    "method": "POST",
+    "path": "/api/users/register",
+    "status": 200,
+    "request": {
+      "Email": "admin@stratum.com",
+      "Password": "Password123!",
+      "Name": "Admin"
+    },
+    "response": {
+      "AccessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImFkbWluQHN0cmF0dW0uY29tIiwicm9sZSI6ImFkbWluIiwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImV4cCI6MTc5NzU5MTIzMSwibmJmIjoxNzk3NTkwNjMxLCJpYXQiOjE3OTc1OTA2MzF9.zf6s2WHRJ4cCWhUawlzcnli9ECdqdq5I5U38Bo0Yueg",
+      "RefreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjdXN0b21lcl9pZCI6ImFkbWluQHN0cmF0dW0uY29tIiwicm9sZSI6ImFkbWluIiwidG9rZW5fdHlwZSI6InJlZnJlc2giLCJleHAiOjE3OTg0NTQ2MzEsIm5iZiI6MTc5NzU5MDYzMSwiaWF0IjoxNzk3NTkwNjMxfQ.P_vJPLoReGSSvptBtlAJZJoUc2s0UjsYNNgsfRyjhNs",
+      "CustomerID": "admin@stratum.com"
+    }
+  },
+  {
+    "name": "admin-orders",
+    "method": "GET",
+    "path": "/api/admin/orders",
+    "status": 200,
+    "request": null,
+    "response": [
+      {
+        "ID": "3",
+        "customerID": "baseline_1797590619715@stratum.local",
+        "Status": "refunded",
+        "Items": [
+          {
+            "ID": "2",
+            "Name": "Potato Chips",
+            "Quantity": 1,
+            "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK"
+          }
+        ],
+        "PaymentLink": "/success.html?orderID=3&customerID=baseline_1797590619715@stratum.local"
+      },
+      {
+        "ID": "2",
+        "customerID": "baseline_1797590619715@stratum.local",
+        "Status": "ready",
+        "Items": [
+          {
+            "ID": "1",
+            "Name": "Cheese Burger",
+            "Quantity": 1,
+            "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+          }
+        ],
+        "PaymentLink": "/success.html?orderID=2&customerID=baseline_1797590619715@stratum.local"
+      },
+      {
+        "ID": "1",
+        "customerID": "baseline_1797590604469@stratum.local",
+        "Status": "waiting_payment",
+        "Items": [
+          {
+            "ID": "1",
+            "Name": "Cheese Burger",
+            "Quantity": 1,
+            "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG"
+          }
+        ],
+        "PaymentLink": "/success.html?orderID=1&customerID=baseline_1797590604469@stratum.local"
+      }
+    ]
+  },
+  {
+    "name": "admin-analytics",
+    "method": "GET",
+    "path": "/api/admin/analytics",
+    "status": 200,
+    "request": null,
+    "response": {
+      "message": "admin get analytics",
+      "orderVolume": 3,
+      "statusBreakdown": {
+        "ready": 1,
+        "refunded": 1,
+        "waiting_payment": 1
+      }
+    }
+  }
+]

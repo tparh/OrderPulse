@@ -1,0 +1,31 @@
+services:
+  gateway:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    environment:
+      - REDIS_ADDR=redis:6379
+      - PAYMENTS_HTTP_ADDR=http://payments:8081
+      - JWT_SECRET_KEY=baseline_placeholder_jwt_secret_key_for_p0_only
+  orders:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+  payments:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    environment:
+      - HTTP_ADDR=:8081
+      - RAZORPAY_KEY_ID=dummy_key
+      - RAZORPAY_KEY_SECRET=dummy_secret
+      - RAZORPAY_WEBHOOK_SECRET=baseline_placeholder_webhook_secret
+  stock:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+  kitchen:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+  cart:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+  notification:
+    build:
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
