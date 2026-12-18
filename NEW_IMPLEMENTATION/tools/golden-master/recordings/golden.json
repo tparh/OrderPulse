@@ -1,0 +1,272 @@
+[
+  {
+    "name": "http-send-otp",
+    "status": 200,
+    "payload": {
+      "cooldownSeconds": 60,
+      "email": "<EMAIL>",
+      "expiresInSeconds": 300,
+      "message": "Verification code sent to your email"
+    }
+  },
+  {
+    "name": "http-verify-otp",
+    "status": 201,
+    "payload": {
+      "accessToken": "<JWT>",
+      "customerID": "<CUSTOMERID>",
+      "message": "Email verified and account created successfully!",
+      "name": "Parity User",
+      "refreshToken": "<JWT>",
+      "role": "customer"
+    }
+  },
+  {
+    "name": "http-login",
+    "status": 200,
+    "payload": {
+      "AccessToken": "<JWT>",
+      "CustomerID": "<CUSTOMERID>",
+      "RefreshToken": "<JWT>"
+    }
+  },
+  {
+    "name": "http-refresh",
+    "status": 200,
+    "payload": {
+      "AccessToken": "<JWT>",
+      "CustomerID": "<CUSTOMERID>",
+      "RefreshToken": "<JWT>"
+    }
+  },
+  {
+    "name": "http-unauth-401",
+    "status": 401,
+    "payload": {
+      "error": "Authorization header required"
+    }
+  },
+  {
+    "name": "http-google-login",
+    "status": 200,
+    "payload": {
+      "isHtml": true
+    }
+  },
+  {
+    "name": "http-get-inventory",
+    "status": 200,
+    "payload": {
+      "countGreaterZero": false
+    }
+  },
+  {
+    "name": "http-cart-add",
+    "status": 200,
+    "payload": {
+      "CustomerID": "<CUSTOMERID>",
+      "Items": [
+        {
+          "ProductID": "1",
+          "Quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "http-cart-get",
+    "status": 200,
+    "payload": {
+      "CustomerID": "<CUSTOMERID>",
+      "Items": [
+        {
+          "ProductID": "1",
+          "Quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "http-cart-remove",
+    "status": 200,
+    "payload": {
+      "CustomerID": "<CUSTOMERID>"
+    }
+  },
+  {
+    "name": "http-cart-clear",
+    "status": 200,
+    "payload": {
+      "CustomerID": "<CUSTOMERID>"
+    }
+  },
+  {
+    "name": "http-create-order",
+    "status": 200,
+    "payload": {
+      "order": {
+        "ID": "<ID>",
+        "Items": [
+          {
+            "ID": "<ID>",
+            "Name": "Cheese Burger",
+            "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
+            "Quantity": 1
+          }
+        ],
+        "Status": "pending",
+        "customerID": "<CUSTOMERID>"
+      },
+      "redirectToURL": "<REDIRECTTOURL>"
+    }
+  },
+  {
+    "name": "http-get-order",
+    "status": 200,
+    "payload": {
+      "ID": "<ID>",
+      "Items": [
+        {
+          "ID": "<ID>",
+          "Name": "Cheese Burger",
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
+          "Quantity": 1
+        }
+      ],
+      "PaymentLink": "<PAYMENTLINK>",
+      "Status": "waiting_payment",
+      "customerID": "<CUSTOMERID>"
+    }
+  },
+  {
+    "name": "http-get-order-status",
+    "status": 200,
+    "payload": {
+      "status": "waiting_payment"
+    }
+  },
+  {
+    "name": "http-payments-webhook",
+    "status": 200,
+    "payload": null
+  },
+  {
+    "name": "http-get-order-ready",
+    "status": 200,
+    "payload": {
+      "ID": "<ID>",
+      "Items": [
+        {
+          "ID": "<ID>",
+          "Name": "Cheese Burger",
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
+          "Quantity": 1
+        }
+      ],
+      "PaymentLink": "<PAYMENTLINK>",
+      "Status": "ready",
+      "customerID": "<CUSTOMERID>"
+    }
+  },
+  {
+    "name": "http-cancel-order",
+    "status": 200,
+    "payload": {
+      "message": "Cancellation Saga initiated successfully",
+      "orderID": "<ID>",
+      "status": "cancelled"
+    }
+  },
+  {
+    "name": "http-get-order-cancelled",
+    "status": 200,
+    "payload": {
+      "ID": "<ID>",
+      "Items": [
+        {
+          "ID": "<ID>",
+          "Name": "Potato Chips",
+          "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK",
+          "Quantity": 1
+        }
+      ],
+      "PaymentLink": "<PAYMENTLINK>",
+      "Status": "refunded",
+      "customerID": "<CUSTOMERID>"
+    }
+  },
+  {
+    "name": "http-admin-orders",
+    "status": 200,
+    "payload": {
+      "isArray": true
+    }
+  },
+  {
+    "name": "http-admin-analytics",
+    "status": 200,
+    "payload": {
+      "message": "admin get analytics",
+      "orderVolume": "<COUNT>",
+      "statusBreakdown": {
+        "ready": "<COUNT>",
+        "refunded": "<COUNT>"
+      }
+    }
+  },
+  {
+    "name": "grpc-stock-check",
+    "status": 0,
+    "payload": {
+      "InStock": true,
+      "Items": [
+        {
+          "ID": "<ID>",
+          "Name": "Cheese Burger",
+          "Price": "0",
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
+          "Quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "grpc-stock-get",
+    "status": 0,
+    "payload": {
+      "count": 2
+    }
+  },
+  {
+    "name": "grpc-cart-add",
+    "status": 0,
+    "payload": {
+      "CustomerID": "<CUSTOMERID>",
+      "Items": [
+        {
+          "ProductID": "1",
+          "Quantity": 3
+        }
+      ]
+    }
+  },
+  {
+    "name": "grpc-orders-get",
+    "status": 0,
+    "payload": {
+      "ID": "<ID>",
+      "Items": [
+        {
+          "ID": "<ID>",
+          "Name": "Cheese Burger",
+          "Price": "0",
+          "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
+          "Quantity": 1
+        }
+      ],
+      "PaymentLink": "<PAYMENTLINK>",
+      "Status": "ready",
+      "customerID": "<CUSTOMERID>"
+    }
+  }
+]

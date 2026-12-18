@@ -9,9 +9,14 @@ services:
   orders:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    ports:
+      - "2000:2000"
   payments:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    ports:
+      - "2001:2001"
+      - "8081:8081"
     environment:
       - HTTP_ADDR=:8081
       - RAZORPAY_KEY_ID=dummy_key
@@ -20,12 +25,18 @@ services:
   stock:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    ports:
+      - "2002:2002"
   kitchen:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    ports:
+      - "2003:2003"
   cart:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+    ports:
+      - "2005:2005"
   notification:
     build:
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
