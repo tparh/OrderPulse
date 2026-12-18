@@ -11,8 +11,9 @@
     "services/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "tsc -b packages/config packages/logger packages/telemetry packages/auth packages/contracts-ts packages/discovery packages/grpc-kit packages/messaging packages/testkit services/stock services/cart services/orders services/payments services/kitchen services/notification services/gateway",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
