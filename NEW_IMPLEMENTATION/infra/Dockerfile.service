@@ -1,0 +1,41 @@
+# Multi-stage Dockerfile for Node.js 24 LTS STRATUM microservices
+# Uses glibc-based node:24-slim for @confluentinc/kafka-javascript (librdkafka) and bcrypt
+FROM node:24-slim AS builder
+
+ARG SERVICE
+RUN test -n "$SERVICE"
+
+WORKDIR /app
+
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY contracts ./contracts
+COPY packages ./packages
+COPY services ./services
+
+RUN npm ci
+RUN npm run build
+
+# Prune devDependencies for runtime image
+RUN npm prune --omit=dev
+
+FROM node:24-slim AS runtime
+
+ARG SERVICE
+ENV SERVICE_NAME=${SERVICE}
+ENV NODE_ENV=production
+
+WORKDIR /app
+
+# Run as non-root user
+USER node
+
+COPY --chown=node:node --from=builder /app/package.json ./
+COPY --chown=node:node --from=builder /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/contracts ./contracts
+COPY --chown=node:node --from=builder /app/packages ./packages
+COPY --chown=node:node --from=builder /app/services/${SERVICE} ./services/${SERVICE}
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "process.exit(0)"
+
+CMD ["sh", "-c", "node services/${SERVICE_NAME}/dist/index.js"]

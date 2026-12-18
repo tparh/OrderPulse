@@ -1,0 +1,365 @@
+include:
+  - compose.infra.yml
+
+services:
+  # ---------------- STOCK ----------------
+  stock-go:
+    profiles: ["all-go", "go-stock"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: stock
+    environment:
+      - ADVERTISED_ADDR=stock:2002
+      - GRPC_ADDR=:2002
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_STOCK_POSTGRES_PASSWORD:-password}@stock-postgres:5432/stock?sslmode=disable
+    ports: ["2002:2002"]
+    networks:
+      default:
+        aliases: [stock]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      stock-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  stock-node:
+    profiles: ["all-node", "node-stock"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: stock
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=stock:2002
+      - GRPC_ADDR=:2002
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_STOCK_POSTGRES_PASSWORD:-password}@stock-postgres:5432/stock?sslmode=disable
+    ports: ["2002:2002"]
+    networks:
+      default:
+        aliases: [stock]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      stock-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- CART ----------------
+  cart-go:
+    profiles: ["all-go", "go-cart"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: cart
+    environment:
+      - ADVERTISED_ADDR=cart:2005
+      - GRPC_ADDR=:2005
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - REDIS_ADDR=redis:6379
+    ports: ["2005:2005"]
+    networks:
+      default:
+        aliases: [cart]
+    depends_on:
+      consul: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  cart-node:
+    profiles: ["all-node", "node-cart"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: cart
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=cart:2005
+      - GRPC_ADDR=:2005
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - REDIS_ADDR=redis:6379
+    ports: ["2005:2005"]
+    networks:
+      default:
+        aliases: [cart]
+    depends_on:
+      consul: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- ORDERS ----------------
+  orders-go:
+    profiles: ["all-go", "go-orders"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: orders
+    environment:
+      - ADVERTISED_ADDR=orders:2000
+      - GRPC_ADDR=:2000
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_ORDERS_POSTGRES_PASSWORD:-password}@orders-postgres:5432/orders?sslmode=disable
+    ports: ["2000:2000"]
+    networks:
+      default:
+        aliases: [orders]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      orders-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  orders-node:
+    profiles: ["all-node", "node-orders"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: orders
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=orders:2000
+      - GRPC_ADDR=:2000
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_ORDERS_POSTGRES_PASSWORD:-password}@orders-postgres:5432/orders?sslmode=disable
+    ports: ["2000:2000"]
+    networks:
+      default:
+        aliases: [orders]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      orders-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- PAYMENTS ----------------
+  payments-go:
+    profiles: ["all-go", "go-payments"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: payments
+    environment:
+      - ADVERTISED_ADDR=payments:2001
+      - GRPC_ADDRESS=:2001
+      - HTTP_ADDR=:8081
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_PAYMENTS_POSTGRES_PASSWORD:-password}@payments-postgres:5432/payments?sslmode=disable
+      - GATEWAY_HTTP_ADDRESS=http://localhost:5173
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-dummy_key}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
+      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
+      - RAZORPAY_ITEM_PRICES={"1":19900,"2":9900,"3":9900,"default":9900}
+    ports: ["2001:2001", "8081:8081"]
+    networks:
+      default:
+        aliases: [payments]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      payments-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  payments-node:
+    profiles: ["all-node", "node-payments"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: payments
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=payments:2001
+      - GRPC_ADDRESS=:2001
+      - HTTP_ADDR=:8081
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+      - DB_URI=postgres://postgres:${DEV_PAYMENTS_POSTGRES_PASSWORD:-password}@payments-postgres:5432/payments?sslmode=disable
+      - GATEWAY_HTTP_ADDRESS=http://localhost:5173
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-dummy_key}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
+      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
+      - ENABLE_PAYMENT_MOCK=${ENABLE_PAYMENT_MOCK:-false}
+    ports: ["2001:2001", "8081:8081"]
+    networks:
+      default:
+        aliases: [payments]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      payments-postgres: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- KITCHEN ----------------
+  kitchen-go:
+    profiles: ["all-go", "go-kitchen"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: kitchen
+    environment:
+      - ADVERTISED_ADDR=kitchen:2003
+      - GRPC_ADDR=:2003
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+    ports: ["2003:2003"]
+    networks:
+      default:
+        aliases: [kitchen]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    restart: unless-stopped
+
+  kitchen-node:
+    profiles: ["all-node", "node-kitchen"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: kitchen
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=kitchen:2003
+      - GRPC_ADDR=:2003
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+    ports: ["2003:2003"]
+    networks:
+      default:
+        aliases: [kitchen]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- NOTIFICATION ----------------
+  notification-go:
+    profiles: ["all-go", "go-notification"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: notification
+    environment:
+      - ADVERTISED_ADDR=notification:2006
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+    networks:
+      default:
+        aliases: [notification]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    restart: unless-stopped
+
+  notification-node:
+    profiles: ["all-node", "node-notification"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: notification
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=notification:2006
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - KAFKA_BROKERS=kafka:29092
+    networks:
+      default:
+        aliases: [notification]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    restart: unless-stopped
+
+  # ---------------- GATEWAY ----------------
+  gateway-go:
+    profiles: ["all-go", "go-gateway"]
+    build:
+      context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
+      dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
+      args:
+        SERVICE: gateway
+    environment:
+      - ADVERTISED_ADDR=gateway:8080
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - GATEWAY_HTTP_ADDRESS=http://localhost:8080
+      - DB_URI=postgres://postgres:${DEV_GATEWAY_POSTGRES_PASSWORD:-password}@gateway-postgres:5432/gateway?sslmode=disable
+      - KAFKA_BROKERS=kafka:29092
+      - REDIS_ADDR=redis:6379
+      - PAYMENTS_HTTP_ADDR=http://payments:8081
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-baseline_placeholder_jwt_secret_key_for_p0_only}
+    ports: ["8080:8080"]
+    networks:
+      default:
+        aliases: [gateway]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      gateway-postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  gateway-node:
+    profiles: ["all-node", "node-gateway"]
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.service
+      args:
+        SERVICE: gateway
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - ADVERTISED_ADDR=gateway:8080
+      - CONSUL_ADDR=consul:8500
+      - JAEGER_ADDR=jaeger:4318
+      - GATEWAY_HTTP_ADDRESS=http://localhost:8080
+      - DB_URI=postgres://postgres:${DEV_GATEWAY_POSTGRES_PASSWORD:-password}@gateway-postgres:5432/gateway?sslmode=disable
+      - KAFKA_BROKERS=kafka:29092
+      - REDIS_ADDR=redis:6379
+      - PAYMENTS_HTTP_ADDR=http://payments:8081
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-baseline_placeholder_jwt_secret_key_for_p0_only}
+      - ENABLE_DEV_SANDBOX=${ENABLE_DEV_SANDBOX:-false}
+    ports: ["8080:8080"]
+    networks:
+      default:
+        aliases: [gateway]
+    depends_on:
+      consul: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      gateway-postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+    ports:
+      - "5173:80"
+    restart: unless-stopped

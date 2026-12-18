@@ -57,7 +57,7 @@
     "name": "http-get-inventory",
     "status": 200,
     "payload": {
-      "countGreaterZero": false
+      "countGreaterZero": true
     }
   },
   {
@@ -110,6 +110,7 @@
           {
             "ID": "<ID>",
             "Name": "Cheese Burger",
+            "Price": 19900,
             "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
             "Quantity": 1
           }
@@ -129,6 +130,7 @@
         {
           "ID": "<ID>",
           "Name": "Cheese Burger",
+          "Price": 19900,
           "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
           "Quantity": 1
         }
@@ -159,6 +161,7 @@
         {
           "ID": "<ID>",
           "Name": "Cheese Burger",
+          "Price": 19900,
           "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
           "Quantity": 1
         }
@@ -186,6 +189,7 @@
         {
           "ID": "<ID>",
           "Name": "Potato Chips",
+          "Price": 9900,
           "PriceID": "price_1PBaC2RoHcnwnsLnYLWpx1CK",
           "Quantity": 1
         }
@@ -223,7 +227,7 @@
         {
           "ID": "<ID>",
           "Name": "Cheese Burger",
-          "Price": "0",
+          "Price": "19900",
           "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
           "Quantity": 1
         }
@@ -259,7 +263,7 @@
         {
           "ID": "<ID>",
           "Name": "Cheese Burger",
-          "Price": "0",
+          "Price": "19900",
           "PriceID": "price_1PA7xYRoHcnwnsLn4CrfWAvG",
           "Quantity": 1
         }
