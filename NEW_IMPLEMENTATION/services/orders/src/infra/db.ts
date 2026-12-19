@@ -8,7 +8,7 @@ export interface OrdersStore {
   get: (id: string, customerId: string) => Promise<ProtoOrder>;
   getByCustomer: (customerId: string) => Promise<ProtoOrder[]>;
   getAll: () => Promise<ProtoOrder[]>;
-  update: (id: string, order: ProtoOrder) => Promise<void>;
+  update: (id: string, order: ProtoOrder) => Promise<ProtoOrder | null>;
   close: () => Promise<void>;
 }
 
@@ -47,8 +47,32 @@ export class PostgresOrdersStore implements OrdersStore {
     return result.rows.map(toProto);
   }
   async getAll(): Promise<ProtoOrder[]> { const result = await this.pool.query<OrderRow>('SELECT id, customer_id, status, payment_link, items FROM orders ORDER BY id DESC'); return result.rows.map(toProto); }
-  async update(id: string, order: ProtoOrder): Promise<void> {
-    await this.pool.query("UPDATE orders SET payment_link = CASE WHEN $1 != '' THEN $1 ELSE payment_link END, status = CASE WHEN $2 != '' THEN $2 ELSE status END WHERE id = $3", [order.PaymentLink, order.Status, id]);
+  // Node-only improvement (Decision B2): atomic monotonic state guard prevents
+  // delayed cross-topic Kafka events (e.g. order.created -> waiting_payment or
+  // delayed kitchen UpdateOrder(ready)) from regressing terminal order states.
+  async update(id: string, order: ProtoOrder): Promise<ProtoOrder | null> {
+    const result = await this.pool.query<OrderRow>(
+      `UPDATE orders
+       SET payment_link = CASE
+             WHEN $1 != '' AND LOWER(status) IN ('pending', 'waiting_payment', '') THEN $1
+             ELSE payment_link
+           END,
+           status = CASE
+             WHEN $2 = '' THEN status
+             WHEN LOWER(status) = LOWER($2) THEN status
+             WHEN LOWER(status) IN ('refunded', 'ready') THEN status
+             WHEN LOWER(status) IN ('cancelled', 'failed') THEN CASE WHEN LOWER($2) = 'refunded' THEN $2 ELSE status END
+             WHEN LOWER(status) = 'paid' THEN CASE WHEN LOWER($2) IN ('ready', 'cancelled', 'refunded', 'failed') THEN $2 ELSE status END
+             WHEN LOWER(status) = 'waiting_payment' THEN CASE WHEN LOWER($2) IN ('paid', 'ready', 'cancelled', 'refunded', 'failed') THEN $2 ELSE status END
+             WHEN LOWER(status) IN ('pending', '') THEN $2
+             ELSE status
+           END
+       WHERE id = $3
+       RETURNING id, customer_id, status, payment_link, items`,
+      [order.PaymentLink, order.Status, id],
+    );
+    const row = result.rows[0];
+    return row ? toProto(row) : null;
   }
   async close(): Promise<void> { await this.pool.end(); }
 }

@@ -63,10 +63,41 @@ Executed the P10 verification battery against the running all-Node stack (**17 c
   - `orders`: `ready: 25`, `refunded: 24` (`0` `waiting_payment`).
   - `stock_items`: `1` Cheese Burger: `17`, `2` Potato Chips: `31` (expected `+1` from parity cancelled order matching Go `stock/kafka_consumer.go`), `3` Parmesan Truffle Fries: `15`.
 
+## Intentional Node-Only Behavioral Improvement (`Decision B2`)
+
+**Separate from original Go parity (`ORIGINAL_PROJECT/` untouched).** Logged in `docs/migration/category-b-decisions.md`.
+
+### Root cause
+Original Go `orders/store.go` (and the initial Node port) ran an unconditional `UPDATE orders SET payment_link = ..., status = ... WHERE id = $3`. Under out-of-order cross-topic Kafka delivery (e.g. `SIGKILL` rebalance on Order `#53`), delayed `order.created` → `payments` → `UpdateOrder(waiting_payment)` overwrote `cancelled`/`refunded` back to `waiting_payment` (and delayed `kitchen` `UpdateOrder(ready)` could overwrite `cancelled`/`refunded` as seen on Order `#48`).
+
+### Fix (`NEW_IMPLEMENTATION/services/orders/` only)
+- Added pure helper `canTransitionOrderStatus(current, next)` in `src/domain/ordersService.ts`.
+- Replaced unconditional SQL in `src/infra/db.ts` (`PostgresOrdersStore.update`) with an atomic monotonic state machine (`RETURNING *`):
+  - `pending` → any next state
+  - `waiting_payment` → `paid`, `ready`, `cancelled`, `refunded`, `failed` (blocks `pending`)
+  - `paid` → `ready`, `cancelled`, `refunded`, `failed` (blocks `pending`, `waiting_payment`)
+  - `cancelled` / `failed` → `refunded` only (blocks `pending`, `waiting_payment`, `paid`, `ready`)
+  - `refunded` / `ready` → terminal (blocks all regressions)
+  - `payment_link` is only updated when `LOWER(status) IN ('pending', 'waiting_payment', '')` so stale `order.created` events cannot clobber `payment_link` on advanced/terminal states.
+- `OrdersDomainService.updateOrder` now returns the authoritative persisted row.
+
+### Regression & live verification evidence
+- **`npm run build` / `npm run lint` / `npm test`:** passed (**21/21 files, 53/53 tests**, including new out-of-order domain tests in `services/orders/test/orders.test.ts`).
+- **PostgreSQL 15 Testcontainers integration (`services/orders/test/orders.integration.test.ts`):** passed (`1/1`, `6.7s`) — asserts atomic SQL blocks `paid → waiting_payment` (incl. stale `payment_link`), `cancelled → waiting_payment`, `refunded → waiting_payment/ready/cancelled`, and `ready → cancelled`.
+- **Live `SIGKILL` chaos replay (`Order #58`):**
+  - `payments-node` killed → Order `#58` created → cancelled immediately → `payments-node` restarted.
+  - On Kafka rebalance, `payments-node` logged exact out-of-order replay:
+    - `1797697614319`: `order.cancelled` → `SAGA payment refund succeeded`
+    - `1797697614379` (+60ms later): delayed `order.created` → `Payment link created` → `UpdateOrder(waiting_payment, paymentLink)`
+  - Final DB state of Order `#58`: **`status = refunded`, `payment_link = ''`** (B2 blocked the overwrite live!).
+- **Live normal lifecycle (`Order #59`):** `pending` → `waiting_payment` (with `PaymentLink`) → `verify-payment` (`paid`) → kitchen (`ready`); stock delta consistent (`31 → 31` across chaos cancel `+1` and paid `-1`).
+- **Post-fix golden-master parity (`parity.mjs --mode compare`):** **`PARITY PASSED: 24 steps matched golden recording with 0 diffs.`** (Happy-path parity is unchanged; only out-of-order/stale regressions diverge intentionally from original Go.)
+- **Post-fix DB state:** `orders` → `ready: 27`, `refunded: 26`, **`0` `waiting_payment`**; `stock_items` → `1: 16`, `2: 32`, `3: 15`; `ORIGINAL_PROJECT/` diff empty; Consul 7/7 passing.
+
 ## Status of `F50`
 
 - `F50` (`Docker Compose Stack`) remains `IN_PROGRESS` solely for clean-clone `Dockerfile.service` rebuild once GitHub CDN connectivity recovers.
 
-## Waiting for human direction
+## Ready for P11 decision
 
-- No tag created yet and no push performed. Ready for your call on pushing `p9-observability-done` + P10 commits and moving to **P11 documentation & release**.
+All P10 checks and the Decision `B2` fix are verified and pushed to `origin/node-migration` (`p10-verification-done`). Waiting for your go-ahead to start **P11 documentation & release**.
