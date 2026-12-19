@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SERVICE_NAME } from '../src/index.js';
 
-describe('payments workspace skeleton', () => {
-  it('exports SERVICE_NAME', () => {
-    expect(SERVICE_NAME).toBe('payments');
+describe('payments service', () => {
+  it('exports Consul SERVICE_NAME matching Go payments/main.go', () => {
+    expect(SERVICE_NAME).toBe('payment');
   });
 });

@@ -23,3 +23,5 @@
 | `@types/bcrypt` | `^5.0.2` | `packages/auth` (dev) | No (types) | TypeScript definitions for `bcrypt` |
 | `@confluentinc/kafka-javascript` | `1.11.1` (exact) | `packages/messaging` | **Yes** (`librdkafka`) | Kafka producer/consumer/admin (Decision D2; requires `node:24-slim` in Docker) |
 | `testcontainers` | `^12.2.3` | `packages/testkit` | No (pure JS) | Ephemeral Docker containers for integration tests |
+| `express` | `^5.1.0` | `services/payments` | No (pure JS) | HTTP server for `/webhook` (raw body) and `/verify-payment` (verified in Spike S4) |
+| `@types/express` | `^5.0.0` | `services/payments` (dev) | No (types) | TypeScript definitions for Express 5 |

@@ -199,6 +199,7 @@ services:
       - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-dummy_key}
       - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
       - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
+      - RAZORPAY_ITEM_PRICES={"1":19900,"2":9900,"3":9900,"default":9900}
       - ENABLE_PAYMENT_MOCK=${ENABLE_PAYMENT_MOCK:-false}
     ports: ['2001:2001', '8081:8081']
     networks:
