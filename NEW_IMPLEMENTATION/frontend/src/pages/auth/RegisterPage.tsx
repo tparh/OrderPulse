@@ -173,7 +173,7 @@ export function RegisterPage() {
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl text-foreground">
             <span className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
-              S
+              OP
             </span>
             <span>OrderPulse</span>
           </Link>

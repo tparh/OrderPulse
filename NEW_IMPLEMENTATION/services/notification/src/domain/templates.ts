@@ -31,7 +31,7 @@ export function buildOtpEmail(input: {
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #fafaf8; padding: 30px; margin: 0;">
   <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e7e5e4; padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 24px;">
-      <span style="background: #0f4a36; color: #ffffff; font-weight: 800; padding: 6px 10px; border-radius: 6px; font-size: 14px;">S</span>
+      <span style="background: #0f4a36; color: #ffffff; font-weight: 800; padding: 6px 10px; border-radius: 6px; font-size: 14px;">OP</span>
       <span style="font-size: 18px; font-weight: 700; color: #1c1917; letter-spacing: -0.5px;">OrderPulse</span>
     </div>
     <h2 style="font-size: 20px; font-weight: 700; color: #1c1917; margin-top: 0;">Confirm Your Email</h2>
@@ -63,7 +63,7 @@ export function buildWelcomeEmail(input: { name: string; frontendUrl: string }):
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #fafaf8; padding: 30px; margin: 0;">
   <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e7e5e4; padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 24px;">
-      <span style="background: #0f4a36; color: #ffffff; font-weight: 800; padding: 6px 10px; border-radius: 6px; font-size: 14px;">S</span>
+      <span style="background: #0f4a36; color: #ffffff; font-weight: 800; padding: 6px 10px; border-radius: 6px; font-size: 14px;">OP</span>
       <span style="font-size: 18px; font-weight: 700; color: #1c1917; letter-spacing: -0.5px;">OrderPulse</span>
     </div>
     <h2 style="font-size: 20px; font-weight: 700; color: #1c1917; margin-top: 0;">Welcome to OrderPulse, ${safeName}!</h2>

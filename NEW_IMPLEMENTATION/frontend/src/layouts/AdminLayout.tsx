@@ -106,7 +106,7 @@ export function AdminLayout() {
         <div className="h-16 flex items-center justify-between px-6 border-b border-border">
           <Link to="/admin" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm tracking-wider shadow-sm">
-              S
+              OP
             </div>
             <div>
               <span className="font-bold text-base tracking-tight text-foreground block">

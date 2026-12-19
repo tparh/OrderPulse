@@ -56,7 +56,7 @@ export function StorefrontLayout() {
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2.5 group">
               <div className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg tracking-wider shadow-sm group-hover:scale-105 transition-transform">
-                S
+                OP
               </div>
               <span className="font-extrabold text-xl tracking-tight text-foreground">
                 {SITE_CONFIG.name}
@@ -240,7 +240,7 @@ export function StorefrontLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3 md:col-span-2">
             <div className="flex items-center gap-2 font-bold text-lg text-foreground">
-              <span className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center text-xs">S</span>
+              <span className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center text-xs">OP</span>
               {SITE_CONFIG.fullName}
             </div>
             <p className="text-xs leading-relaxed max-w-sm">
