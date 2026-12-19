@@ -4,5 +4,13 @@
     "outDir": "dist",
     "rootDir": "src"
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../../packages/config" },
+    { "path": "../../packages/contracts-ts" },
+    { "path": "../../packages/discovery" },
+    { "path": "../../packages/grpc-kit" },
+    { "path": "../../packages/logger" },
+    { "path": "../../packages/telemetry" }
+  ]
 }

@@ -6,5 +6,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "ioredis": "^5.11.1"
+  },
+  "dependencies": {
+    "@stratum/config": "*",
+    "@stratum/contracts-ts": "*",
+    "@stratum/discovery": "*",
+    "@stratum/grpc-kit": "*",
+    "@stratum/logger": "*",
+    "@stratum/telemetry": "*",
+    "ioredis": "^5.8.2"
   }
 }
