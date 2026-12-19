@@ -1,0 +1,6 @@
+# Category B Decisions
+
+| ID | Date | Change | Why | Impact (API / Events / Data / Frontend) | Approval |
+| --- | --- | --- | --- | --- | --- |
+| **B1** | 2026-12-18 | Gate Dev Sandbox login (`ENABLE_DEV_SANDBOX`) and payment mock (`ENABLE_PAYMENT_MOCK`) behind explicit dev-only flags defaulting to `false`; refuse to start when enabled with `NODE_ENV=production`. | Security hardening per Decision **D1**; prevents unauthenticated admin login or mock payment confirmation in production. | Dev-only behavior unchanged when flags are `true` in non-production; production fails fast if enabled. | Approved in `decisions.md` (D1) |
+| **B-FE-1** | 2026-12-19 | Fix pre-existing Nginx proxy bug in `NEW_IMPLEMENTATION/frontend/nginx.conf`: `proxy_pass $upstream/api/;` → `proxy_pass $upstream;`. | Identical bug existed in `ORIGINAL_PROJECT/.../frontend/nginx.conf` (SHA-256 `124B92E51C49AD61C759C9E73E7DA45A187BE33CA22B49E17F052F5FCE759DF6`). In Nginx, combining a variable with a URI suffix rewrites every `/api/*` request to literally `/api/`, returning `401` on all public routes via `http://localhost:5173`. | Zero React/TypeScript source changes (`frontend/src/` stays byte-identical). Docker Nginx on `:5173` now forwards `/api/*` intact to `gateway:8080`. | Approved by user in P8 session (2026-12-19) |
