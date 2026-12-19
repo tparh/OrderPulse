@@ -1,5 +1,5 @@
 # Migration state (update in every commit that changes status)
-Current phase: P10 REPORT COMPLETE (awaiting human review before P11 / tagging)
+Current phase: P10 REPORT COMPLETE — 24/24 golden-master parity (0 diffs) achieved; awaiting human review before P11 / tagging
 Last completed tag: p9-observability-done
 Human gate pending: P10 review — decide on leftover test orders, cross-topic chaos race, pushing tags, and starting P11
 Decisions: D1 answered (dev-flag + prod refuse) | D2 resolved (@confluentinc/kafka-javascript) | D3 resolved (drizzle-orm + pg) | D4 strangler | D5 NEW_IMPLEMENTATION/ on branch node-migration | B-FE-1 approved (nginx.conf proxy_pass $upstream;)

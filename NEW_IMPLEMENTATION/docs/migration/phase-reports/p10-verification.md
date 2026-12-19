@@ -19,7 +19,7 @@ Executed the P10 verification battery against the running all-Node stack (**17 c
 | Latency smoke | PASS | 10× paced `GET /api/inventory`: **`p50 = 8.4ms`**, **`p95 = 38.1ms`**, **`5xx = 0`** |
 | Rate limiter burst | PASS | 20× parallel `GET /api/inventory`: **`200 = 9`**, **`429 = 11`** |
 | `SIGKILL` chaos (`payments-node`) | PASS (with note) | Order `#53` created while `payments-node` was killed; stayed without `PaymentLink` while down; after restart, Kafka rebalanced after `36.5s` (`session.timeout.ms`), replayed both `order.cancelled` and `order.created` with **zero lost events** and `LAG = 0` |
-| Golden-master parity (`parity.mjs --mode compare`) | 23/24 (1 data diff) | Single diff: `$[19].payload.statusBreakdown.waiting_payment` expected `<MISSING>`, actual `3` — caused by leftover test orders `#45`, `#46` (from aborted P8 run), and `#53` (from P10 chaos race) |
+| Golden-master parity (`parity.mjs --mode compare`) | **24/24 PASS (0 diffs)** | Initial run was 23/24 (`waiting_payment: 3` from leftover test rows `#45`, `#46`, `#53`). After guarded cleanup documented below, rerun passed: **`PARITY PASSED: 24 steps matched golden recording with 0 diffs.`** |
 | Clean-clone `Dockerfile.service` build | OPEN (CDN) | Not re-run offline; GitHub CDN `node-pre-gyp` timeout documented in P7. `Dockerfile.service` verified multi-stage `node:24-slim` + non-root `USER node`. |
 
 ## Notable Findings
@@ -36,13 +36,37 @@ Executed the P10 verification battery against the running all-Node stack (**17 c
    - 3 high-severity `npm audit` findings documented in `category-a-log.md` (`A12`): `drizzle-orm <0.45.2`, `zod <4.6.6`, `tar <=8.0.1`.
    - `Dockerfile.service` placeholder `HEALTHCHECK` (`A13`).
 
+## Test Data Cleanup & 24/24 Parity Rerun
+
+### Pre-cleanup inspection
+- **`orders` DB (`#45`, `#46`, `#53`):**
+  - `#45`, `#46` (`p8_e2e_1797694297718@stratum.local`, `waiting_payment`): leftover from the cancelled P8 script run (`task-68`, which used wrong webhook notes key `orderID`). Neither was paid or refunded. Each held 1× Potato Chips (`id='2'`).
+  - `#53` (`p10.chaos@stratum.local`, `waiting_payment`): leftover from the P10 `SIGKILL` chaos test above. It had been cancelled (causing `stock` to increment `id='2'` `30 → 31`), then overwritten to `waiting_payment` by the rebalanced `order.created`.
+- **`payments` DB (`processed_events`):** `0` matching rows for `#45`, `#46`, `#53`, or either test user.
+- **Redis:** `0` matching cart/OTP keys for either test user.
+- **`gateway` DB (`users`):** 2 test accounts (`id=45`, `id=51`) — preserved (consistent with prior `parity_*` test accounts; neither had any other orders).
+
+### Guarded transactional cleanup (no logic or parity behavior changed)
+1. `orders` DB: `BEGIN; DELETE FROM orders WHERE id IN ('45','46','53') AND status = 'waiting_payment' AND customer_id IN ('p8_e2e_1797694297718@stratum.local','p10.chaos@stratum.local'); COMMIT;` → **`DELETE 3`** (remaining: `ready: 24`, `refunded: 23`).
+2. `stock` DB: `BEGIN; UPDATE stock_items SET quantity = quantity - 1 WHERE id = '2' AND quantity = 31; COMMIT;` → **`UPDATE 1`** (`Potato Chips` restored `31 → 30`).
+
+### Post-cleanup verification
+- **Kafka consumer-group lag (`LAG = 0` across all 54 partitions):**
+  - `orders-service-group`: 15 partitions, `nonzero_lag=0`
+  - `payments-service-group`: 12 partitions, `nonzero_lag=0`
+  - `stock-service-group`: 9 partitions, `nonzero_lag=0`
+  - `kitchen-service-group`: 9 partitions, `nonzero_lag=0`
+  - `notification-service-group`: 9 partitions, `nonzero_lag=0`
+- **Golden-master parity rerun (`REDIS_CONTAINER=infra-redis-1 node NEW_IMPLEMENTATION/tools/golden-master/src/parity.mjs --mode compare`):**
+  - Exit `0`: **`PARITY PASSED: 24 steps matched golden recording with 0 diffs.`**
+- **Post-parity DB snapshot:**
+  - `orders`: `ready: 25`, `refunded: 24` (`0` `waiting_payment`).
+  - `stock_items`: `1` Cheese Burger: `17`, `2` Potato Chips: `31` (expected `+1` from parity cancelled order matching Go `stock/kafka_consumer.go`), `3` Parmesan Truffle Fries: `15`.
+
 ## Status of `F50`
 
-- `F50` (`Docker Compose Stack`) set to `IN_PROGRESS` pending clean-clone `Dockerfile.service` rebuild once GitHub CDN connectivity recovers.
+- `F50` (`Docker Compose Stack`) remains `IN_PROGRESS` solely for clean-clone `Dockerfile.service` rebuild once GitHub CDN connectivity recovers.
 
 ## Waiting for human direction
 
-- No tag created yet and no push performed. Ready for your call on:
-  1. Cleaning leftover test orders (`#45`, `#46`, `#53`) / resetting seeded stock (`1:20, 2:30, 3:15`) if you want a pristine `24/24` parity re-run.
-  2. Whether to add a Category B terminal-state guard against the cross-topic `waiting_payment` overwrite race.
-  3. Pushing `p9-observability-done` + P10 report commit, and moving to **P11 documentation & release**.
+- No tag created yet and no push performed. Ready for your call on pushing `p9-observability-done` + P10 commits and moving to **P11 documentation & release**.
