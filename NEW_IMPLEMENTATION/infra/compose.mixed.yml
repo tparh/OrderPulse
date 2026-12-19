@@ -4,7 +4,7 @@ include:
 services:
   # ---------------- STOCK ----------------
   stock-go:
-    profiles: ["all-go", "go-stock"]
+    profiles: ['all-go', 'go-stock']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -17,7 +17,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_STOCK_POSTGRES_PASSWORD:-password}@stock-postgres:5432/stock?sslmode=disable
-    ports: ["2002:2002"]
+    ports: ['2002:2002']
     networks:
       default:
         aliases: [stock]
@@ -28,7 +28,7 @@ services:
     restart: unless-stopped
 
   stock-node:
-    profiles: ["all-node", "node-stock"]
+    profiles: ['all-node', 'node-stock']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -42,7 +42,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_STOCK_POSTGRES_PASSWORD:-password}@stock-postgres:5432/stock?sslmode=disable
-    ports: ["2002:2002"]
+    ports: ['2002:2002']
     networks:
       default:
         aliases: [stock]
@@ -54,7 +54,7 @@ services:
 
   # ---------------- CART ----------------
   cart-go:
-    profiles: ["all-go", "go-cart"]
+    profiles: ['all-go', 'go-cart']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -66,7 +66,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - REDIS_ADDR=redis:6379
-    ports: ["2005:2005"]
+    ports: ['2005:2005']
     networks:
       default:
         aliases: [cart]
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
 
   cart-node:
-    profiles: ["all-node", "node-cart"]
+    profiles: ['all-node', 'node-cart']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -89,7 +89,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - REDIS_ADDR=redis:6379
-    ports: ["2005:2005"]
+    ports: ['2005:2005']
     networks:
       default:
         aliases: [cart]
@@ -100,7 +100,7 @@ services:
 
   # ---------------- ORDERS ----------------
   orders-go:
-    profiles: ["all-go", "go-orders"]
+    profiles: ['all-go', 'go-orders']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -113,7 +113,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_ORDERS_POSTGRES_PASSWORD:-password}@orders-postgres:5432/orders?sslmode=disable
-    ports: ["2000:2000"]
+    ports: ['2000:2000']
     networks:
       default:
         aliases: [orders]
@@ -124,7 +124,7 @@ services:
     restart: unless-stopped
 
   orders-node:
-    profiles: ["all-node", "node-orders"]
+    profiles: ['all-node', 'node-orders']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -138,7 +138,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_ORDERS_POSTGRES_PASSWORD:-password}@orders-postgres:5432/orders?sslmode=disable
-    ports: ["2000:2000"]
+    ports: ['2000:2000']
     networks:
       default:
         aliases: [orders]
@@ -150,7 +150,7 @@ services:
 
   # ---------------- PAYMENTS ----------------
   payments-go:
-    profiles: ["all-go", "go-payments"]
+    profiles: ['all-go', 'go-payments']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -169,7 +169,7 @@ services:
       - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
       - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
       - RAZORPAY_ITEM_PRICES={"1":19900,"2":9900,"3":9900,"default":9900}
-    ports: ["2001:2001", "8081:8081"]
+    ports: ['2001:2001', '8081:8081']
     networks:
       default:
         aliases: [payments]
@@ -180,7 +180,7 @@ services:
     restart: unless-stopped
 
   payments-node:
-    profiles: ["all-node", "node-payments"]
+    profiles: ['all-node', 'node-payments']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -200,7 +200,7 @@ services:
       - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
       - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
       - ENABLE_PAYMENT_MOCK=${ENABLE_PAYMENT_MOCK:-false}
-    ports: ["2001:2001", "8081:8081"]
+    ports: ['2001:2001', '8081:8081']
     networks:
       default:
         aliases: [payments]
@@ -212,7 +212,7 @@ services:
 
   # ---------------- KITCHEN ----------------
   kitchen-go:
-    profiles: ["all-go", "go-kitchen"]
+    profiles: ['all-go', 'go-kitchen']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -224,7 +224,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
-    ports: ["2003:2003"]
+    ports: ['2003:2003']
     networks:
       default:
         aliases: [kitchen]
@@ -234,7 +234,7 @@ services:
     restart: unless-stopped
 
   kitchen-node:
-    profiles: ["all-node", "node-kitchen"]
+    profiles: ['all-node', 'node-kitchen']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -247,7 +247,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
-    ports: ["2003:2003"]
+    ports: ['2003:2003']
     networks:
       default:
         aliases: [kitchen]
@@ -258,7 +258,7 @@ services:
 
   # ---------------- NOTIFICATION ----------------
   notification-go:
-    profiles: ["all-go", "go-notification"]
+    profiles: ['all-go', 'go-notification']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -278,7 +278,7 @@ services:
     restart: unless-stopped
 
   notification-node:
-    profiles: ["all-node", "node-notification"]
+    profiles: ['all-node', 'node-notification']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -300,7 +300,7 @@ services:
 
   # ---------------- GATEWAY ----------------
   gateway-go:
-    profiles: ["all-go", "go-gateway"]
+    profiles: ['all-go', 'go-gateway']
     build:
       context: ../../ORIGINAL_PROJECT/Order-Management-service---go-Microservices
       dockerfile: ../../NEW_IMPLEMENTATION/baseline/Dockerfile.go126
@@ -316,7 +316,7 @@ services:
       - REDIS_ADDR=redis:6379
       - PAYMENTS_HTTP_ADDR=http://payments:8081
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-baseline_placeholder_jwt_secret_key_for_p0_only}
-    ports: ["8080:8080"]
+    ports: ['8080:8080']
     networks:
       default:
         aliases: [gateway]
@@ -328,7 +328,7 @@ services:
     restart: unless-stopped
 
   gateway-node:
-    profiles: ["all-node", "node-gateway"]
+    profiles: ['all-node', 'node-gateway']
     build:
       context: ..
       dockerfile: infra/Dockerfile.service
@@ -346,7 +346,7 @@ services:
       - PAYMENTS_HTTP_ADDR=http://payments:8081
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-baseline_placeholder_jwt_secret_key_for_p0_only}
       - ENABLE_DEV_SANDBOX=${ENABLE_DEV_SANDBOX:-false}
-    ports: ["8080:8080"]
+    ports: ['8080:8080']
     networks:
       default:
         aliases: [gateway]
@@ -361,5 +361,5 @@ services:
     build:
       context: ../frontend
     ports:
-      - "5173:80"
+      - '5173:80'
     restart: unless-stopped

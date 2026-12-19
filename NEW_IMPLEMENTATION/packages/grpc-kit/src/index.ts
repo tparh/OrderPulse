@@ -19,9 +19,13 @@ export async function startGrpcServer(options: StartGrpcServerOptions): Promise<
   const server = new grpc.Server();
   options.registerServices(server);
 
+  const normalizedAddr = options.bindAddress.startsWith(':')
+    ? `0.0.0.0${options.bindAddress}`
+    : options.bindAddress;
+
   const port = await new Promise<number>((resolve, reject) => {
     server.bindAsync(
-      options.bindAddress,
+      normalizedAddr,
       grpc.ServerCredentials.createInsecure(),
       (err, boundPort) => {
         if (err) return reject(err);

@@ -16,7 +16,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_STOCK_POSTGRES_PASSWORD:-password}@stock-postgres:5432/stock?sslmode=disable
-    ports: ["2002:2002"]
+    ports: ['2002:2002']
     depends_on:
       consul: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -36,7 +36,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - REDIS_ADDR=redis:6379
-    ports: ["2005:2005"]
+    ports: ['2005:2005']
     depends_on:
       consul: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -56,7 +56,7 @@ services:
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
       - DB_URI=postgres://postgres:${DEV_ORDERS_POSTGRES_PASSWORD:-password}@orders-postgres:5432/orders?sslmode=disable
-    ports: ["2000:2000"]
+    ports: ['2000:2000']
     depends_on:
       consul: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -83,7 +83,7 @@ services:
       - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-dummy_secret}
       - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-baseline_placeholder_webhook_secret}
       - ENABLE_PAYMENT_MOCK=${ENABLE_PAYMENT_MOCK:-false}
-    ports: ["2001:2001", "8081:8081"]
+    ports: ['2001:2001', '8081:8081']
     depends_on:
       consul: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -103,7 +103,7 @@ services:
       - CONSUL_ADDR=consul:8500
       - JAEGER_ADDR=jaeger:4318
       - KAFKA_BROKERS=kafka:29092
-    ports: ["2003:2003"]
+    ports: ['2003:2003']
     depends_on:
       consul: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -144,7 +144,7 @@ services:
       - PAYMENTS_HTTP_ADDR=http://payments:8081
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-baseline_placeholder_jwt_secret_key_for_p0_only}
       - ENABLE_DEV_SANDBOX=${ENABLE_DEV_SANDBOX:-false}
-    ports: ["8080:8080"]
+    ports: ['8080:8080']
     depends_on:
       consul: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -156,5 +156,5 @@ services:
     build:
       context: ../frontend
     ports:
-      - "5173:80"
+      - '5173:80'
     restart: unless-stopped

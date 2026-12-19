@@ -3,8 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "dist/index.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@stratum/config": "*",
+    "@stratum/contracts-ts": "*",
+    "@stratum/discovery": "*",
+    "@stratum/grpc-kit": "*",
+    "@stratum/logger": "*",
+    "@stratum/messaging": "*",
+    "@stratum/telemetry": "*",
+    "drizzle-orm": "^0.41.0",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.11"
   }
 }
