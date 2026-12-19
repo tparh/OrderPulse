@@ -6,5 +6,23 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@stratum/auth": "*",
+    "@stratum/config": "*",
+    "@stratum/contracts-ts": "*",
+    "@stratum/discovery": "*",
+    "@stratum/grpc-kit": "*",
+    "@stratum/logger": "*",
+    "@stratum/messaging": "*",
+    "@stratum/telemetry": "*",
+    "drizzle-orm": "^0.41.0",
+    "express": "^5.1.0",
+    "ioredis": "^5.8.2",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/pg": "^8.11.11"
   }
 }
