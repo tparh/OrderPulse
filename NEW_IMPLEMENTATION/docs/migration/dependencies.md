@@ -25,3 +25,5 @@
 | `testcontainers` | `^12.2.3` | `packages/testkit` | No (pure JS) | Ephemeral Docker containers for integration tests |
 | `express` | `^5.1.0` | `services/payments` | No (pure JS) | HTTP server for `/webhook` (raw body) and `/verify-payment` (verified in Spike S4) |
 | `@types/express` | `^5.0.0` | `services/payments` (dev) | No (types) | TypeScript definitions for Express 5 |
+| `nodemailer` | `^10.6.8` | `services/notification` | No (pure JS) | Gmail/SMTP STARTTLS email delivery with log-fallback mode (upgraded from 6.x to clear advisories) |
+| `@types/nodemailer` | `^7.0.0` | `services/notification` (dev) | No (types) | TypeScript definitions for Nodemailer |
