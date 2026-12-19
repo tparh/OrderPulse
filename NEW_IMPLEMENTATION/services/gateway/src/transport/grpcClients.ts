@@ -8,6 +8,7 @@ import type {
   ProtoOrder,
 } from '@stratum/contracts-ts';
 import { registerConsulGrpcResolver } from '@stratum/discovery';
+import { injectTraceHeaders } from '@stratum/telemetry';
 
 export interface OrdersGateway {
   createOrder(req: { customerID: string; Items: ProtoItemsWithQuantity[] }): Promise<ProtoOrder>;
@@ -37,9 +38,19 @@ export interface GatewayGrpcClients {
 
 type UnaryFn<Req, Res> = (
   req: Req,
+  metadata: grpc.Metadata,
   options: grpc.CallOptions,
   cb: (err: grpc.ServiceError | null, res: Res) => void,
 ) => void;
+
+function buildTraceMetadata(): grpc.Metadata {
+  const metadata = new grpc.Metadata();
+  const headers = injectTraceHeaders();
+  for (const [k, v] of Object.entries(headers)) {
+    metadata.set(k, v);
+  }
+  return metadata;
+}
 
 function callUnary<Req, Res>(
   client: grpc.Client,
@@ -49,13 +60,19 @@ function callUnary<Req, Res>(
 ): Promise<Res> {
   return new Promise<Res>((resolve, reject) => {
     const fn = (client as unknown as Record<string, UnaryFn<Req, Res>>)[method]!;
-    fn.call(client, req, { deadline: new Date(Date.now() + deadlineMs) }, (err, res) => {
-      if (err) {
-        reject(err);
-        return;
-      }
-      resolve(res);
-    });
+    fn.call(
+      client,
+      req,
+      buildTraceMetadata(),
+      { deadline: new Date(Date.now() + deadlineMs) },
+      (err, res) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve(res);
+      },
+    );
   });
 }
 

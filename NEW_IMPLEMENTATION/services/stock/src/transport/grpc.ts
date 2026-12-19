@@ -1,5 +1,6 @@
 import type { OmsApiPackage, ProtoItem, ProtoItemsWithQuantity } from '@stratum/contracts-ts';
 import { grpc } from '@stratum/grpc-kit';
+import { context, extractTraceContext, getTracer } from '@stratum/telemetry';
 import type { StockDomainService } from '../domain/stockService.js';
 
 type UnaryCallback<TRes> = (err: grpc.ServiceError | null, res?: TRes) => void;
@@ -10,6 +11,24 @@ function toServiceError(code: grpc.status, err: unknown): grpc.ServiceError {
   error.code = code;
   error.details = message;
   return error;
+}
+
+function withTrace(spanName: string, metadata: grpc.Metadata, fn: () => Promise<void>): void {
+  const carrier: Record<string, string | Buffer | undefined> = {};
+  for (const [k, v] of Object.entries(metadata.getMap())) {
+    if (typeof v === 'string' || Buffer.isBuffer(v)) carrier[k] = v;
+  }
+  const parentCtx = extractTraceContext(carrier, context.active());
+  const tracer = getTracer('stock');
+  context.with(parentCtx, () => {
+    void tracer.startActiveSpan(spanName, async (span) => {
+      try {
+        await fn();
+      } finally {
+        span.end();
+      }
+    });
+  });
 }
 
 /**
@@ -27,10 +46,12 @@ export function registerStockGrpcHandlers(
       cb: UnaryCallback<{ InStock: boolean; Items: ProtoItem[] }>,
     ) => {
       // Go: stock/grpc_handler.go:29-39 | Inventory: F34
-      void service
-        .checkIfItemsAreInStock(call.request.Items ?? [])
-        .then((res) => cb(null, res))
-        .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      withTrace('api.StockService/CheckIfItemIsInStock', call.metadata, async () => {
+        await service
+          .checkIfItemsAreInStock(call.request.Items ?? [])
+          .then((res) => cb(null, res))
+          .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      });
     },
 
     GetItems: (
@@ -38,10 +59,12 @@ export function registerStockGrpcHandlers(
       cb: UnaryCallback<{ Items: ProtoItem[] }>,
     ) => {
       // Go: stock/grpc_handler.go:41-50 | Inventory: F35
-      void service
-        .getItems(call.request.ItemIDs ?? [])
-        .then((items) => cb(null, { Items: items }))
-        .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      withTrace('api.StockService/GetItems', call.metadata, async () => {
+        await service
+          .getItems(call.request.ItemIDs ?? [])
+          .then((items) => cb(null, { Items: items }))
+          .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      });
     },
 
     CreateItem: (
@@ -53,10 +76,12 @@ export function registerStockGrpcHandlers(
         cb(toServiceError(grpc.status.INVALID_ARGUMENT, 'item is required'));
         return;
       }
-      void service
-        .createItem(call.request.Item)
-        .then((item) => cb(null, item))
-        .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      withTrace('api.StockService/CreateItem', call.metadata, async () => {
+        await service
+          .createItem(call.request.Item!)
+          .then((item) => cb(null, item))
+          .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      });
     },
 
     UpdateItem: (
@@ -68,10 +93,12 @@ export function registerStockGrpcHandlers(
         cb(toServiceError(grpc.status.INVALID_ARGUMENT, 'item is required'));
         return;
       }
-      void service
-        .updateItem(call.request.Item)
-        .then((item) => cb(null, item))
-        .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      withTrace('api.StockService/UpdateItem', call.metadata, async () => {
+        await service
+          .updateItem(call.request.Item!)
+          .then((item) => cb(null, item))
+          .catch((err: unknown) => cb(toServiceError(grpc.status.INTERNAL, err)));
+      });
     },
   });
 }

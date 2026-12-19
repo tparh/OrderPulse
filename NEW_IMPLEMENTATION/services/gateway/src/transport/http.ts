@@ -4,6 +4,7 @@ import { hashPassword, signTokenPair, verifyToken } from '@stratum/auth';
 import type { ProtoItem, ProtoItemsWithQuantity } from '@stratum/contracts-ts';
 import type { Logger } from '@stratum/logger';
 import type { ProducerHandle } from '@stratum/messaging';
+import { getTracer } from '@stratum/telemetry';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { GatewayStore } from '../infra/db.js';
 import type { GatewayRedis } from '../infra/redis.js';
@@ -108,6 +109,23 @@ export function createGatewayHttpApp(options: GatewayHttpOptions): express.Expre
   const app = express();
   const fetchImpl = options.fetchImpl ?? fetch;
 
+  app.use((req: Request, res: Response, next: NextFunction): void => {
+    const tracer = getTracer('gateway');
+    tracer.startActiveSpan(`${req.method} ${req.path}`, (span) => {
+      span.setAttribute('http.method', req.method);
+      span.setAttribute('http.target', req.originalUrl);
+      let ended = false;
+      const finish = (): void => {
+        if (ended) return;
+        ended = true;
+        span.setAttribute('http.status_code', res.statusCode);
+        span.end();
+      };
+      res.once('finish', finish);
+      res.once('close', finish);
+      next();
+    });
+  });
   app.use(createGlobalRateLimiter(options.rateLimit));
   app.use(express.json());
 
