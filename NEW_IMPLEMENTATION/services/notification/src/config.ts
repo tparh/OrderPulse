@@ -11,7 +11,7 @@ const NotificationEnvSchema = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_EMAIL: z.string().default(''),
   SMTP_PASSWORD: z.string().default(''),
-  SMTP_SENDER_NAME: z.string().min(1).default('STRATUM'),
+  SMTP_SENDER_NAME: z.string().min(1).default('OrderPulse'),
   FRONTEND_URL: z.string().min(1).default('http://localhost:5173'),
 });
 

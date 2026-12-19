@@ -78,7 +78,7 @@ export function OAuthCallbackPage() {
             {status === 'error' && 'Authentication Failed'}
           </h1>
           <p className="text-xs text-muted-foreground">
-            {status === 'loading' && 'Securely syncing your STRATUM account and session credentials.'}
+            {status === 'loading' && 'Securely syncing your OrderPulse account and session credentials.'}
             {status === 'success' && 'Redirecting you to your destination...'}
             {status === 'error' && (errorMessage || 'Returning to sign-in page...')}
           </p>

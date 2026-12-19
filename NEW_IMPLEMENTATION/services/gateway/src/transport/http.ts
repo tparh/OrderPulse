@@ -81,7 +81,7 @@ function renderDevGoogleConsentHtml(adminEmail: string, redirectPath: string): s
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Google Sign-In (Development Mode) - STRATUM</title>
+  <title>Google Sign-In (Development Mode) - OrderPulse</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>

@@ -143,7 +143,7 @@ export async function apiClient<T>(endpoint: string, options: ApiRequestOptions 
     response = await fetch(url, config);
   } catch (err: any) {
     if (err?.name === 'TypeError' && String(err?.message).toLowerCase().includes('fetch')) {
-      throw new Error('Network error: Unable to connect to Stratum Gateway service. Please verify server status.');
+      throw new Error('Network error: Unable to connect to OrderPulse Gateway service. Please verify server status.');
     }
     throw err;
   }

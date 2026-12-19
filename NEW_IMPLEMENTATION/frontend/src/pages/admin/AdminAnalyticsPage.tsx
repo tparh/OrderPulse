@@ -48,7 +48,7 @@ export function AdminAnalyticsPage() {
 
   const operationalModules = [
     { name: 'Storefront & Customer Gateway', channel: 'Customer Web Portal', state: 'Operational', role: 'Traffic Routing & Account Security' },
-    { name: 'STRATUM Order Management Engine', channel: 'Fulfillment Pipeline', state: 'Operational', role: 'Order Creation & Status Lifecycle' },
+    { name: 'OrderPulse Order Management Engine', channel: 'Fulfillment Pipeline', state: 'Operational', role: 'Order Creation & Status Lifecycle' },
     { name: 'Payment Processing Service', channel: 'Payment Integration', state: 'Operational', role: 'Payment Link Generation & Verification' },
     { name: 'Real-Time Inventory Engine', channel: 'Warehouse Catalog', state: 'Operational', role: 'Live Stock Tracking & Allocation' },
     { name: 'Kitchen Dispatch Station', channel: 'Kitchen Operations', state: 'Operational', role: 'Meal Preparation & Readiness Tracking' },

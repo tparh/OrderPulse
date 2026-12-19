@@ -10,10 +10,10 @@ export interface ProductMetadata {
 }
 
 export const SITE_CONFIG = {
-  name: 'STRATUM',
-  fullName: 'STRATUM Commerce',
+  name: 'OrderPulse',
+  fullName: 'OrderPulse Commerce',
   tagline: 'High-performance distributed provisions, made simple.',
-  announcement: '✦ STRATUM Ecosystem · Real-time stock, sub-second payments, & kitchen tracking',
+  announcement: '✦ OrderPulse Ecosystem · Real-time stock, sub-second payments, & kitchen tracking',
   heroHeadline: 'Good food. Great choices. One easy order.',
   heroSubheadline: 'Explore our curated menu, build your cart in real time, and track your order from kitchen to table.',
   supportEmail: 'concierge@stratum.com',

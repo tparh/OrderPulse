@@ -110,7 +110,7 @@ export function AdminLayout() {
             </div>
             <div>
               <span className="font-bold text-base tracking-tight text-foreground block">
-                STRATUM
+                OrderPulse
               </span>
               <span className="text-[10px] text-muted-foreground tracking-widest uppercase font-mono block -mt-0.5">
                 Operations

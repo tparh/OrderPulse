@@ -93,7 +93,7 @@ export function OrdersPage() {
         <EmptyState
           icon={<Package className="w-6 h-6" />}
           title="No Orders Yet"
-          description="You haven't placed any orders with STRATUM yet. Explore our handcrafted provisions menu to place your first order."
+          description="You haven't placed any orders with OrderPulse yet. Explore our handcrafted provisions menu to place your first order."
           actionLabel="Browse Catalog"
           onAction={() => navigate('/products')}
         />

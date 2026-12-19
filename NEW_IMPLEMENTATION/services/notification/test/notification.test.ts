@@ -47,19 +47,19 @@ describe('notification config and templates', () => {
     expect(cfg.ADVERTISED_ADDR).toBe('localhost:2006');
     expect(cfg.SMTP_HOST).toBe('smtp.gmail.com');
     expect(cfg.SMTP_PORT).toBe(587);
-    expect(cfg.SMTP_SENDER_NAME).toBe('STRATUM');
+    expect(cfg.SMTP_SENDER_NAME).toBe('OrderPulse');
     expect(parseHostPort('notification:2006')).toEqual({ host: 'notification', port: 2006 });
   });
 
   it('renders OTP and welcome templates matching Go subjects and escaping HTML', () => {
     const otp = buildOtpEmail({ name: '<Alice>', otp: '482910', expiresInSeconds: 300 });
-    expect(otp.subject).toBe('Your STRATUM Verification Code');
+    expect(otp.subject).toBe('Your OrderPulse Verification Code');
     expect(otp.text).toContain('482910');
     expect(otp.html).toContain('&lt;Alice&gt;');
     expect(otp.html).not.toContain('<Alice>');
 
     const welcome = buildWelcomeEmail({ name: 'Bob', frontendUrl: 'http://localhost:5173/' });
-    expect(welcome.subject).toBe('Welcome to STRATUM!');
+    expect(welcome.subject).toBe('Welcome to OrderPulse!');
     expect(welcome.text).toContain('http://localhost:5173');
     expect(welcome.html).toContain('http://localhost:5173/products');
   });
@@ -69,14 +69,14 @@ describe('SmtpEmailSender', () => {
   it('redacts sensitive OTP bodies in dev fallback mode logs', async () => {
     const { logger, entries } = createSpyLogger();
     const sender = new SmtpEmailSender(
-      { host: 'smtp.gmail.com', port: 587, email: '', password: '', senderName: 'STRATUM' },
+      { host: 'smtp.gmail.com', port: 587, email: '', password: '', senderName: 'OrderPulse' },
       logger,
     );
 
     expect(sender.isSmtpEnabled()).toBe(false);
     await sender.send({
       to: 'alice@example.com',
-      subject: 'Your STRATUM Verification Code',
+      subject: 'Your OrderPulse Verification Code',
       text: 'Secret OTP is 987654',
       html: '<p>987654</p>',
       sensitive: true,
@@ -96,7 +96,7 @@ describe('SmtpEmailSender', () => {
         port: 587,
         email: 'noreply@stratum.test',
         password: 'app-password',
-        senderName: 'STRATUM',
+        senderName: 'OrderPulse',
       },
       logger,
       { sendMail, close: vi.fn() } as unknown as Transporter,
@@ -112,7 +112,7 @@ describe('SmtpEmailSender', () => {
     expect(sendMail).toHaveBeenCalledTimes(2);
     expect(sendMail).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        from: '"STRATUM" <noreply@stratum.test>',
+        from: '"OrderPulse" <noreply@stratum.test>',
         to: 'bob@example.com',
         subject: 'Hi',
       }),

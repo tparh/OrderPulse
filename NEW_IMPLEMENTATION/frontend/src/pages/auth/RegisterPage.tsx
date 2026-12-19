@@ -175,7 +175,7 @@ export function RegisterPage() {
             <span className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
               S
             </span>
-            <span>STRATUM</span>
+            <span>OrderPulse</span>
           </Link>
           <h1 className="text-2xl font-bold font-editorial tracking-tight text-foreground">
             {step === 'details' ? 'Create an account' : 'Verify your email'}
