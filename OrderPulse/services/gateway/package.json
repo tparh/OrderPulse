@@ -16,7 +16,7 @@
     "@stratum/logger": "*",
     "@stratum/messaging": "*",
     "@stratum/telemetry": "*",
-    "drizzle-orm": "^0.41.0",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.1.0",
     "ioredis": "^5.8.2",
     "pg": "^8.14.1"
