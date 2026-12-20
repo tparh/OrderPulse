@@ -1,8 +1,8 @@
-/ORIGINAL_PROJECT/
-
 /action_plan.md
 /project_analysis.md
 /AGENTS.md
+/study-docs/
+/HOW_TO_RUN.md
 
 # Environment secrets
 .env

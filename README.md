@@ -1,126 +1,149 @@
 # OrderPulse
 
-OrderPulse is a distributed order management and commerce platform built as **7 Node.js/TypeScript microservices**, a **React 19 + TypeScript + Vite frontend**, and event-driven infrastructure (**Kafka, gRPC, Consul, Redis, PostgreSQL, Jaeger**).
+<p align="center">
+  <strong>Event-Driven Microservices Order Management &amp; Commerce Platform</strong>
+</p>
 
-> **Note:** The original Go microservices reference folder (`ORIGINAL_PROJECT/`) has been removed after completing the migration (`p10-verification-done`, 24/24 golden-master parity). Active application code currently lives in `NEW_IMPLEMENTATION/` (pending folder rename to `OrderPulse/` once open IDE handles on `packages/` and `services/` are closed).
+<p align="center">
+  Built with <strong>Node.js 24</strong> · <strong>TypeScript</strong> · <strong>React 19</strong> · <strong>gRPC</strong> · <strong>Apache Kafka</strong> · <strong>PostgreSQL 15</strong> · <strong>Redis</strong> · <strong>Consul</strong> · <strong>OpenTelemetry / Jaeger</strong>
+</p>
 
 ---
 
-## Architecture & Services
+## About OrderPulse
 
-| Service | Protocol / Port | Storage | Responsibilities |
+**OrderPulse** is a full-stack distributed commerce platform designed like a real production system. Instead of cramming authentication, catalog, cart, orders, payments, kitchen prep, and email into one giant server, each responsibility runs as its own focused **microservice** with its own data store.
+
+Customers can sign up with email OTP verification or Google Sign-In, browse a live menu, manage a Redis-backed shopping cart, place orders with real-time stock checks, pay through Razorpay (or local dev mock mode), track orders live from kitchen prep to `ready`, and cancel orders with automated compensation refunds. Admins get a dedicated operations console to manage inventory, inspect all orders, view analytics, and cancel orders.
+
+---
+
+## System Architecture
+
+![OrderPulse System Architecture](docs-assets/architecture.png)
+
+## Order & Payment Lifecycle
+
+![OrderPulse Event-Driven Order & Payment Lifecycle](docs-assets/order-lifecycle.png)
+
+---
+
+## Key Features
+
+- **Authentication & Role-Based Access**
+  - Direct registration, 6-digit email OTP verification (Redis TTL `5m`, resend cooldown `60s`, max `3` attempts), password login (`bcrypt` cost 10), HS256 JWT access & refresh tokens with automatic frontend refresh on `401`, Google OAuth2 (plus guarded local Dev Sandbox), and `customer` / `admin` RBAC.
+- **Live Storefront & Shopping Cart**
+  - React 19 + Tailwind CSS storefront backed by real-time inventory in `stock` and a per-customer Redis cart (`24h` TTL).
+- **Event-Driven Order Fulfillment**
+  - Synchronous stock verification over gRPC (`orders → stock`), asynchronous payment link creation, raw-body HMAC-SHA256 Razorpay webhooks with idempotent replay protection (`processed_events`), atomic conditional stock decrements (`CHECK (quantity >= 0)`), and automated kitchen preparation (`paid → ready`).
+- **Cancellation & Compensation Saga**
+  - Cancelling an order publishes `order.cancelled` across Kafka to refund payment (`order.refunded`), abort kitchen prep, and restore inventory — protected by an **atomic monotonic order state guard** in PostgreSQL so delayed or out-of-order events can never overwrite terminal states (`cancelled`, `refunded`, `ready`).
+- **Observability & Service Discovery**
+  - Consul registration (`5s` TTL, `1s` heartbeat, `10s` critical auto-deregister), custom client-side gRPC `round_robin` discovery, structured JSON logging (`pino`) with automatic secret/OTP redaction, and W3C `traceparent` distributed tracing exported to Jaeger across **all 7 backend services**.
+
+---
+
+## Services & Ports
+
+| Service | Port(s) | Data Store | Responsibility |
 | --- | --- | --- | --- |
-| **frontend** | HTTP `:5173` (Nginx) | — | React 19 storefront, cart, checkout, order tracking, admin console |
-| **gateway** | HTTP `:8080` | PostgreSQL `gateway` (`:5435`), Redis | REST API edge, JWT auth & refresh, OTP registration, Google OAuth2 / Dev Sandbox, RBAC, rate limiting (5 req/s, burst 10) |
-| **orders** | gRPC `:2000` | PostgreSQL `orders` (`:5433`) | Order creation & validation, Saga state transitions, atomic monotonic state guard (`Decision B2`) |
-| **payments** | gRPC `:2001`, HTTP `:8081` | PostgreSQL `payments` (`:5434`) | Razorpay payment links, HMAC-SHA256 webhooks (`/webhook`), replay dedupe (`processed_events`), refunds, D1-gated mock mode |
-| **stock** | gRPC `:2002` | PostgreSQL `stock` (`:5436`) | Inventory CRUD, stock checks, atomic conditional decrements (`quantity >= $1`), cancel compensation |
-| **kitchen** | gRPC `:2003` | — | Consumes `order.paid`, cooks order (5s), updates order status to `ready` via gRPC |
-| **cart** | gRPC `:2005` | Redis (`:6379`) | Server-side shopping cart with 24h TTL |
-| **notification** | Consul health | — | Consumes `user.otp_requested`, `user.registered`, `order.created`; SMTP email or redacted dev-stub logging |
+| **frontend** | `:5173` (Nginx) | — | React 19 storefront, cart, checkout, tracking, admin console |
+| **gateway** | `:8080` (HTTP) | PostgreSQL `gateway` (`:5435`), Redis | Single REST API edge, auth, OTP, OAuth2, RBAC, rate limiter (`5 req/s`, burst `10`) |
+| **orders** | `:2000` (gRPC) | PostgreSQL `orders` (`:5433`) | Order creation, Saga state transitions, monotonic terminal-state guard |
+| **payments** | `:2001` (gRPC), `:8081` (HTTP) | PostgreSQL `payments` (`:5434`) | Razorpay payment links, `/webhook`, `/verify-payment`, refunds |
+| **stock** | `:2002` (gRPC) | PostgreSQL `stock` (`:5436`) | Inventory CRUD, stock checks, atomic conditional decrements |
+| **kitchen** | `:2003` (gRPC) | — | Consumes `order.paid`, cooks order (`5s`), marks `ready` via gRPC |
+| **cart** | `:2005` (gRPC) | Redis (`:6379`) | Per-customer shopping cart (`24h` TTL) |
+| **notification** | Consul health | — | SMTP email delivery (or redacted dev-stub logging) for OTP, welcome, and order events |
 
-### Infrastructure
-- **Apache Kafka (KRaft):** `:9092` (Kafka UI at `:8085`) — topics: `order.created`, `order.paid`, `order.cancelled`, `order.failed`, `order.stock_failed`, `order.refunded`, `user.otp_requested`, `user.registered`, `dlq.main`
-- **HashiCorp Consul:** `:8500` — service discovery & `5s` TTL checks (`1s` heartbeat, `10s` critical deregister)
-- **Redis:** `:6379` — cart storage, OTP registration sessions/cooldowns, OAuth state
-- **PostgreSQL 15 (×4):** database-per-service (`orders`, `payments`, `gateway`, `stock`)
-- **Jaeger (OTLP HTTP):** UI `:16686`, collector `:4318` — W3C `traceparent` tracing across all 7 Node services
+**Supporting Infrastructure:** Apache Kafka KRaft (`:9092`), Kafka UI (`:8085`), HashiCorp Consul (`:8500`), Redis (`:6379`), Jaeger UI (`:16686`, OTLP HTTP `:4318`), 4× PostgreSQL 15 (`:5433–:5436`).
 
 ---
 
 ## Tech Stack
 
-- **Runtime & Language:** Node.js 24 LTS, TypeScript (`strict`, `noUncheckedIndexedAccess`), npm workspaces
-- **HTTP / API:** Express 5, Zod, `bcrypt` (cost 10), HS256 JWT (`jose`)
-- **Service-to-Service:** `@grpc/grpc-js` (`package api;` from `contracts/proto/oms.proto`), custom Consul `round_robin` resolver
-- **Messaging:** `@confluentinc/kafka-javascript` (librdkafka) on `node:24-slim`
-- **Databases & Cache:** PostgreSQL 15 (`drizzle-orm` + `pg`), Redis (`ioredis`)
-- **Observability:** OpenTelemetry (`@opentelemetry/sdk-node`, OTLP HTTP to Jaeger), `pino` structured JSON logging with secret/OTP redaction
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, TanStack Query v5, Zustand, React Hook Form, Zod, Nginx
-- **Testing:** Vitest, Testcontainers (PostgreSQL / Redis), golden-master parity harness (`tools/golden-master/src/parity.mjs`)
+| Layer | Technologies |
+| --- | --- |
+| **Backend Runtime** | Node.js 24 LTS, TypeScript (`strict`, `noUncheckedIndexedAccess`), npm workspaces |
+| **HTTP & Auth** | Express 5, Zod, `bcrypt` (cost 10), `jose` (HS256 JWT) |
+| **IPC & Events** | `@grpc/grpc-js` (`package api`), Apache Kafka (KRaft) via `@confluentinc/kafka-javascript` |
+| **Data & Cache** | PostgreSQL 15 (`drizzle-orm` + `pg`), Redis (`ioredis`) |
+| **Observability** | OpenTelemetry SDK (`@opentelemetry/sdk-node`, OTLP HTTP), Jaeger, `pino` |
+| **Service Discovery** | HashiCorp Consul (`5s` TTL / `1s` heartbeat, custom `consul:///` gRPC resolver) |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query v5, Zustand, React Hook Form, Zod, Nginx |
+| **Testing & Containers** | Vitest, Testcontainers (PostgreSQL & Redis), Docker Compose (`node:24-slim`, non-root `USER node`) |
 
 ---
 
-## Quick Start (Docker Compose)
+## Quick Start
 
-### Prerequisites
-- Docker Desktop (with ~8 GB RAM allocated)
-- Node.js `>=24.11.1 <25` (for local builds and tests)
-
-### 1. Configure Environment
-Copy the example environment file and replace placeholders as needed:
-
+### 1. Copy the environment template
 ```powershell
-Copy-Item NEW_IMPLEMENTATION\infra\.env.example NEW_IMPLEMENTATION\infra\.env
+Copy-Item OrderPulse\infra\.env.example OrderPulse\infra\.env
 ```
 
-Key dev flags (guarded by **Decision D1** — both default to `false`, and both **refuse to start** when enabled with `NODE_ENV=production`):
-- `ENABLE_DEV_SANDBOX=true` — enables Google Dev Sandbox login in `gateway` (no Google OAuth credentials needed)
-- `ENABLE_PAYMENT_MOCK=true` — enables instant mock payment links and `/verify-payment` in `payments` (no Razorpay credentials needed)
+For local testing without Google or Razorpay accounts, set these two lines in `OrderPulse\infra\.env`:
+```env
+ENABLE_DEV_SANDBOX=true
+ENABLE_PAYMENT_MOCK=true
+```
+*(Both default to `false` and **refuse to start** if enabled when `NODE_ENV=production`.)*
 
-### 2. Start the All-Node Stack
-
+### 2. Start everything with Docker Compose
 ```powershell
-docker compose -f NEW_IMPLEMENTATION/infra/compose.node.yml up -d --build
+docker compose -f OrderPulse/infra/compose.node.yml up -d --build
 ```
 
-> **Note:** Fresh Docker builds of `Dockerfile.service` download `@confluentinc/kafka-javascript` prebuilt binaries from GitHub CDN during `npm ci`. If your network restricts GitHub CDN, ensure connectivity before running `--build`.
-
-### 3. Open the App & Tools
-- **OrderPulse Frontend:** http://localhost:5173
+### 3. Open OrderPulse
+- **Web App:** http://localhost:5173
 - **API Gateway:** http://localhost:8080
-- **Payments Webhook / Verify (internal/test):** http://localhost:8081
 - **Consul UI:** http://localhost:8500
 - **Kafka UI:** http://localhost:8085
 - **Jaeger Tracing UI:** http://localhost:16686
 
-### 4. Sign In (Dev Sandbox Mode)
-When `ENABLE_DEV_SANDBOX=true` in development:
-1. Open http://localhost:5173/login and click **Continue with Google**.
-2. Pick **Alex Mercer (Customer)** (`alex.google@stratum.com`) or **Operations Lead (Admin)** (`admin@stratum.com`).
+Click **Continue with Google** on http://localhost:5173/login (with `ENABLE_DEV_SANDBOX=true`) to jump right in as **Alex Mercer (Customer)** or **Operations Lead (Admin)**.
 
-### 5. Stop the Stack
-
+### 4. Stop cleanly
 ```powershell
-docker compose -f NEW_IMPLEMENTATION/infra/compose.node.yml down
+docker compose -f OrderPulse/infra/compose.node.yml down
 ```
-
-*(Omit `-v` to keep database, Redis, and Kafka data intact.)*
 
 ---
 
-## Local Development & Verification Commands
+## Running Tests
 
-Run from `NEW_IMPLEMENTATION/`:
-
+From `OrderPulse/`:
 ```powershell
 npm install
-npm run build            # TypeScript build across 9 shared packages + 7 services
-npm run lint             # ESLint across workspace
+npm run build            # TypeScript build (9 shared packages + 7 services)
+npm run lint             # ESLint across the workspace
 npm test                 # Vitest unit tests (21 files, 53 tests)
-npm run test:integration # Testcontainers PostgreSQL / Redis integration tests
-```
-
-Frontend dev server (from `NEW_IMPLEMENTATION/frontend/`):
-
-```powershell
-npm install
-npm run dev              # Vite on :5173, proxies /api to http://localhost:8080
-npm run build            # Production bundle
-```
-
-Golden-master parity suite (with stack running):
-
-```powershell
-$env:REDIS_CONTAINER = "infra-redis-1"
-node NEW_IMPLEMENTATION\tools\golden-master\src\parity.mjs --mode compare
+npm run test:integration # Testcontainers PostgreSQL & Redis integration tests
 ```
 
 ---
 
-## Key Documentation
-- Migration state: `NEW_IMPLEMENTATION/MIGRATION_STATE.md`
-- Feature inventory: `NEW_IMPLEMENTATION/docs/audit/17-feature-inventory.csv`
-- Phase reports: `NEW_IMPLEMENTATION/docs/migration/phase-reports/`
-- Category A log: `NEW_IMPLEMENTATION/docs/migration/category-a-log.md`
-- Category B decisions (incl. `B-FE-1` Nginx fix & `B2` monotonic order state guard): `NEW_IMPLEMENTATION/docs/migration/category-b-decisions.md`
+## Security Highlights
+
+- Passwords hashed with `bcrypt` (cost 10); HS256 JWTs with separate `access`/`refresh` token types.
+- Dev Sandbox login & mock payment mode default to **off** and crash on startup if enabled with `NODE_ENV=production`.
+- Razorpay webhook HMAC-SHA256 verified over **raw request bytes** using constant-time `timingSafeEqual`, plus replay deduplication in `processed_events`.
+- Structured `pino` logs redact passwords, JWTs, OTPs, cookies, authorization headers, and secrets automatically.
+- Runtime Docker images run as non-root `USER node`; only `.env.example` placeholder files are committed.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── README.md                  # Project overview & quick start
+├── docs-assets/               # Architecture & lifecycle diagrams
+└── OrderPulse/
+    ├── contracts/             # oms.proto, Zod event schemas, OpenAPI, SQL schemas
+    ├── packages/              # 9 shared infrastructure packages (auth, config, discovery, grpc-kit, logger, messaging, telemetry, contracts-ts, testkit)
+    ├── services/              # 7 microservices (gateway, orders, payments, stock, kitchen, cart, notification)
+    ├── frontend/              # React 19 + TypeScript + Vite web app (Nginx)
+    ├── infra/                 # compose.node.yml, compose.infra.yml, Dockerfile.service, .env.example
+    └── tools/                 # Automated end-to-end verification harness
+```
